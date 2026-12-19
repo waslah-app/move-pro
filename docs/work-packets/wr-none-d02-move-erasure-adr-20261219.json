@@ -1,0 +1,29 @@
+{
+  "id": "wr-none-d02-move-erasure-adr-20261219",
+  "goal": "تسجيل قرارات المالك D-01 إلى D-06 (2026-12-19) بما يخص Move Pro، وكتابة ADR 0344 لمسار محو مستخدمي Move القدامى عبر قناة متحقق منها (D-02، الخيار ج)، مع إبقاء MOVE_CORE_ERASURE معطلًا.",
+  "canonical_source": [
+    "docs/decisions/DEC-27-20261219-owner-decisions-d01-d06.md",
+    "docs/adr/0344-legacy-move-user-erasure-verified-channel.md"
+  ],
+  "implementation": [],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/decisions/DEC-27-20261219-owner-decisions-d01-d06.md",
+    "docs/adr/0344-legacy-move-user-erasure-verified-channel.md"
+  ],
+  "decision": "قرار المالك D-02 (الخيار ج) وD-01 وD-03، بنصّها. التصميم في ADR 0344 مقترح وينتظر المراجعة، ولا تنفيذ ولا تفعيل.",
+  "tests": [],
+  "evidence": [
+    {
+      "command": "git grep -n -i -E 'legacy_id|source_system|legacyId|sourceSystem|legacy-identit|identity\\.linked' origin/fix/remove-legacy-identity-link -- ':!*.md' ':!deferred/**' ':!tools/doc-gate/**' ':!supabase/migrations/**'",
+      "result": "لا استعمال تشغيلي في apps/ وpackages/ وscripts/. المتبقي: نسخة docs/contracts/core/transport/core-v1.yaml (تُعاد بعد core#179)، وأدلة مؤرشفة في docs/evidence/archive"
+    }
+  ],
+  "not_done": [
+    "Core ADR للمسار وتنفيذه",
+    "تنفيذ Move Pro واختباره ضد Core حي",
+    "تفعيل MOVE_CORE_ERASURE (إجراء مالك)",
+    "مسار من فقد قناته (بند مالك)"
+  ]
+}
