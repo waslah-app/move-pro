@@ -398,3 +398,9 @@ image line, مع تحقّقٍ داخليٍّ من أنّ النصَّ تغيّر
 ## 2026-12-17 — صورُ CI من mirror.gcr.io بالبصمة (عطلُ Docker Hub، مؤقّت)
 
 - **العَرَض والقرار والتحقّق:** منذ 2026-12-16 نحو 20:38 UTC تفشلُ «Initialize containers» في كلِّ سحبٍ من Docker Hub (`toomanyrequests: too many failed login attempts`؛ التشغيل 49903585009). وافقَ المالكُ على `mirror.gcr.io` مؤقّتًا بالبصماتِ نفسِها وبلا tag متغيّر؛ بايتاتُ كلِّ manifest متطابقةٌ بين المصدرَين. التفاصيلُ والاستعادةُ (حذفُ البادئة و`.github/ci/compose.f5-06.mirror.yaml`) في `docs/work-packets/ci-mirror-gcr-docker-hub-outage-20261217.json`. حاجزُ `real-redis-runner` يقبلُ `mirror.gcr.io/library/redis` و`mirror.gcr.io/hiett/serverless-redis-http` بعينِهما لا أيَّ سجلٍّ آخر. الحَكَم: CI على الطلب.
+
+## 2026-12-20 — Core pin 52f296a4 (WR-NONE)
+
+- التثبيت الحي في `.github/workflows/ci.yml` انتقل إلى Core `52f296a4` بعد CORE #181.
+- `docs/contracts/core/transport/core-v1.yaml` نُسخ حرفيًا من Core، وبصمته `503111ac…` مطابقة للمصدر.
+- `docs/contracts/core/PROVENANCE.md` يحمل البصمة وسجل التثبيت. لم يُشغّل اختبار محلي إضافي؛ حكم CI على الطلب هو المرجع.
