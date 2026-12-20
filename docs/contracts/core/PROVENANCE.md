@@ -261,9 +261,7 @@ cd9d8369f35457abe8d86a5618b55801574ad0f4aa693208b2b73e9167265e51  core.fulfillme
 
 ## إعادةُ نقلِ عقدِ النقلِ — إزالةُ جسرِ الهويّةِ القديم (2026-12-19)
 
-CORE ADR 0037 (`waslah-app/core#179`، قرارُ المالك §6.2) يُزيلُ `POST /v1/legacy-identities/erase` و`source_system`/`legacy_id` من `POST /v1/identities` و`IdentitySummary` وسببَ الاحتجازِ `legacy_id`. **ترتيبُ الدمجِ (مراجعةُ CORE #179، 2026-12-19):** المستهلكُ يُدمَجُ أوّلًا، فهذا الطلبُ يوقفُ استعمالَ MOVE للجسرِ ويحذفُ نسختَي `core.identity.linked.v1` و`move.identity.linked.v1` (لا إعلانَ يُنفِّذُهما بعدَ الآن)، **ولا يعيدُ نقلَ `transport/core-v1.yaml`**: يبقى مطابقًا بايتًا لـCORE `main` (`350d0b28`)، والحقولُ المُزالةُ فيه اختياريّةٌ لا يُرسِلُها MOVE ولا يقرؤها. يُعادُ نقلُه إلى التزامِ دمجِ #179 في طلبٍ لاحقٍ بعدَ دمجِه.
-
-ثم أعيد نقل `transport/core-v1.yaml` في 2026-12-20 إلى `waslah-app/core@52f296a4ab8a52e8c288a287f574d925238d13f5` بعد دمج Core #179/#181؛ الملف الآن مطابق بايتاً لـCORE عند ذلك الالتزام.
+CORE ADR 0037 (`waslah-app/core#179`، قرارُ المالك §6.2) يُزيلُ `POST /v1/legacy-identities/erase` و`source_system`/`legacy_id` من `POST /v1/identities` و`IdentitySummary` وسببَ الاحتجازِ `legacy_id`. **ترتيبُ الدمجِ (مراجعةُ CORE #179، 2026-12-19):** المستهلكُ يُدمَجُ أوّلًا، فهذا الطلبُ يوقفُ استعمالَ MOVE للجسرِ ويحذفُ نسختَي `core.identity.linked.v1` و`move.identity.linked.v1` (لا إعلانَ يُنفِّذُهما بعدَ الآن)، **ولا يعيدُ نقلَ `transport/core-v1.yaml`**: يبقى مطابقًا بايتًا لـCORE `main` (`350d0b28`)، والحقولُ المُزالةُ فيه اختياريّةٌ لا يُرسِلُها MOVE ولا يقرؤها. يُعادُ نقلُه إلى التزامِ دمجِ #179 في طلبٍ لاحقٍ بعدَ دمجِه. وقد أُعيدَ نقلُه في 2026-12-20 إلى `waslah-app/core@52f296a4ab8a52e8c288a287f574d925238d13f5` بعدَ دمجِ Core #179/#181، والملفُّ الآنَ مطابقٌ بايتًا لـCORE عندَ ذلكَ الالتزام.
 
 ```
 503111aca65838d4f90beb060d55c03b3fd7c316421181fb3b85c0a9b8679a5c  transport/core-v1.yaml
