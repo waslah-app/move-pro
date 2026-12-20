@@ -20,9 +20,18 @@
     "node scripts/check-roadmap.mjs"
   ],
   "evidence": [
-    { "command": "bun scripts/check-docs-budget.ts", "result": "✅ ميزانُ التوثيقِ مستقيمٌ: 2232 وثيقةً · نسبةٌ 0.377 والسقفُ 0.75" },
-    { "command": "bun scripts/check-docs-hygiene.ts", "result": "✓ نظافةُ التوثيق: 1256 ملفّ — الروابطُ الداخليّةُ تصل" },
-    { "command": "bun scripts/check-core-contract-parity.ts", "result": "✓ عقودُ CORE مُطابَقةٌ: مغلَّفٌ + 5 حمولةً · آلةُ الحالاتِ · ثوابتُ الناقلِ" }
+    {
+      "command": "bun scripts/check-docs-budget.ts",
+      "result": "✅ ميزانُ التوثيقِ مستقيمٌ: 2232 وثيقةً · نسبةٌ 0.377 والسقفُ 0.75"
+    },
+    {
+      "command": "bun scripts/check-docs-hygiene.ts",
+      "result": "✓ نظافةُ التوثيق: 1256 ملفّ — الروابطُ الداخليّةُ تصل"
+    },
+    {
+      "command": "bun scripts/check-core-contract-parity.ts",
+      "result": "✓ عقودُ CORE مُطابَقةٌ: مغلَّفٌ + 5 حمولةً · آلةُ الحالاتِ · ثوابتُ الناقلِ"
+    }
   ],
   "constraints": [
     "لا نشرَ ولا هجرةَ ولا كتابةَ بياناتِ إنتاج",
