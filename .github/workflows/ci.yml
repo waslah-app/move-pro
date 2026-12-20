@@ -1867,7 +1867,7 @@ jobs:
       # والمصدرُ `waslah-app/core` لا الاسمُ المُحوَّلُ `uxxxug/wasla-core`.
       # تحديثٌ (2026-12-16): إلى 38d4275 (دمجُ Core #153، ADR 0035) — أوّلُ main فيه مسارا المحو؛
       # `tests/core-live/core-erasure-live.test.ts` يُشغِّلُ عميلَ المحوِ عليه.
-      WASLA_CORE_SHA: 38d42751215ad7e5e3dfc66c66cfc3d052f87e71
+      WASLA_CORE_SHA: 52f296a4ab8a52e8c288a287f574d925238d13f5
       PG_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

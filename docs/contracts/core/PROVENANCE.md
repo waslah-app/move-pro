@@ -261,10 +261,10 @@ cd9d8369f35457abe8d86a5618b55801574ad0f4aa693208b2b73e9167265e51  core.fulfillme
 
 ## إعادةُ نقلِ عقدِ النقلِ — إزالةُ جسرِ الهويّةِ القديم (2026-12-19)
 
-CORE ADR 0037 (`waslah-app/core#179`، قرارُ المالك §6.2) يُزيلُ `POST /v1/legacy-identities/erase` و`source_system`/`legacy_id` من `POST /v1/identities` و`IdentitySummary` وسببَ الاحتجازِ `legacy_id`. **ترتيبُ الدمجِ (مراجعةُ CORE #179، 2026-12-19):** المستهلكُ يُدمَجُ أوّلًا، فهذا الطلبُ يوقفُ استعمالَ MOVE للجسرِ ويحذفُ نسختَي `core.identity.linked.v1` و`move.identity.linked.v1` (لا إعلانَ يُنفِّذُهما بعدَ الآن)، **ولا يعيدُ نقلَ `transport/core-v1.yaml`**: يبقى مطابقًا بايتًا لـCORE `main` (`350d0b28`)، والحقولُ المُزالةُ فيه اختياريّةٌ لا يُرسِلُها MOVE ولا يقرؤها. يُعادُ نقلُه إلى التزامِ دمجِ #179 في طلبٍ لاحقٍ بعدَ دمجِه.
+CORE ADR 0037 (`waslah-app/core#179`، قرارُ المالك §6.2) يُزيلُ `POST /v1/legacy-identities/erase` و`source_system`/`legacy_id` من `POST /v1/identities` و`IdentitySummary` وسببَ الاحتجازِ `legacy_id`. **ترتيبُ الدمجِ (مراجعةُ CORE #179، 2026-12-19):** المستهلكُ يُدمَجُ أوّلًا، فهذا الطلبُ يوقفُ استعمالَ MOVE للجسرِ ويحذفُ نسختَي `core.identity.linked.v1` و`move.identity.linked.v1` (لا إعلانَ يُنفِّذُهما بعدَ الآن)، **ولا يعيدُ نقلَ `transport/core-v1.yaml`**: يبقى مطابقًا بايتًا لـCORE `main` (`350d0b28`)، والحقولُ المُزالةُ فيه اختياريّةٌ لا يُرسِلُها MOVE ولا يقرؤها. يُعادُ نقلُه إلى التزامِ دمجِ #179 في طلبٍ لاحقٍ بعدَ دمجِه. وقد أُعيدَ نقلُه في 2026-12-20 إلى `waslah-app/core@52f296a4ab8a52e8c288a287f574d925238d13f5` بعدَ دمجِ Core #179/#181، والملفُّ الآنَ مطابقٌ بايتًا لـCORE عندَ ذلكَ الالتزام.
 
 ```
-28edf0d414fd26e027e5240891c87fa78f77b6eef04dfccc22186171915e1b82  transport/core-v1.yaml
+503111aca65838d4f90beb060d55c03b3fd7c316421181fb3b85c0a9b8679a5c  transport/core-v1.yaml
 ```
 
 ## إعادةُ نقلِ عقدِ التسليمِ الصادرِ — مُشغِّلُ المنصّة (2026-12-16)
@@ -327,7 +327,7 @@ pin uxxxug/wasla-core 511624b3439c51558dcf9e126d27fc1d2377f280 contracts/events/
 pin uxxxug/wasla-core 511624b3439c51558dcf9e126d27fc1d2377f280 contracts/events/move.job.accepted.v1.schema.json -> move.job.accepted.v1.schema.json
 pin uxxxug/wasla-core 511624b3439c51558dcf9e126d27fc1d2377f280 contracts/events/move.job.completed.v1.schema.json -> move.job.completed.v1.schema.json
 pin uxxxug/wasla-core 511624b3439c51558dcf9e126d27fc1d2377f280 contracts/events/move.job.rejected.v1.schema.json -> move.job.rejected.v1.schema.json
-pin uxxxug/wasla-core 350d0b28a6ce9da8e3b8f92a420724459d534e52 contracts/openapi/core-v1.yaml -> transport/core-v1.yaml
+pin waslah-app/core 52f296a4ab8a52e8c288a287f574d925238d13f5 contracts/openapi/core-v1.yaml -> transport/core-v1.yaml
 pin uxxxug/wasla-core eb905abe3d47979ee85ca2d08365dda36819381e docs/outbound-delivery.md -> transport/outbound-delivery.md
 ```
 

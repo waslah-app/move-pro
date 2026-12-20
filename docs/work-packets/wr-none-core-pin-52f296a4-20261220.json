@@ -1,0 +1,42 @@
+{
+  "id": "wr-none-core-pin-52f296a4-20261220",
+  "goal": "رفعُ تثبيتِ عقدِ CORE في Move Pro من `38d42751` إلى رأسِ Core بعدَ دمجِ #179/#181 (`52f296a4ab8a52e8c288a287f574d925238d13f5`)، وإعادةُ نقلِ `transport/core-v1.yaml` حرفيًا من ذلكَ الالتزامِ مع بصمتِه وسطرِ سندِه، وإبقاءُ سقفِ ميزانِ التوثيقِ (ADR 0097) بلا رفعٍ ولا استثناء.",
+  "canonical_source": ["docs/contracts/core/PROVENANCE.md"],
+  "implementation": [".github/workflows/ci.yml"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/contracts/core/PROVENANCE.md",
+    "docs/contracts/core/transport/core-v1.yaml",
+    "docs/wasla-pro/14-test-log.md",
+    "docs/wasla-pro/14-test-log-core-pin-52f296a4.md"
+  ],
+  "decision": "التثبيتُ يتبعُ التزامَ الدمجِ المُعلَنَ لا فرعًا متحرّكًا؛ والعقدُ يُنسَخُ بايتًا بايتًا ولا يُؤلَّف. إبقاءُ الوثيقتَينِ على سقفِ 400 سطرٍ جرى بالتقسيمِ إلى سجلٍّ موضوعيٍّ وبدمجِ فقرةٍ في فقرتِها، ولم يُرفَع السقفُ ولم يُضَف استثناءٌ ولم يُحذَف دليل.",
+  "tests": [
+    "bun scripts/check-docs-budget.ts",
+    "bun scripts/check-docs-hygiene.ts",
+    "bun scripts/check-core-contract-parity.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun scripts/check-docs-budget.ts",
+      "result": "✅ ميزانُ التوثيقِ مستقيمٌ: 2232 وثيقةً · نسبةٌ 0.377 والسقفُ 0.75"
+    },
+    {
+      "command": "bun scripts/check-docs-hygiene.ts",
+      "result": "✓ نظافةُ التوثيق: 1256 ملفّ — الروابطُ الداخليّةُ تصل"
+    },
+    {
+      "command": "bun scripts/check-core-contract-parity.ts",
+      "result": "✓ عقودُ CORE مُطابَقةٌ: مغلَّفٌ + 5 حمولةً · آلةُ الحالاتِ · ثوابتُ الناقلِ"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا كتابةَ بياناتِ إنتاج",
+    "لا تغييرَ لعقدِ CORE ولا للبصمةِ إلّا بمطابقةِ المصدرِ بايتًا",
+    "سقفُ الوثيقةِ 400 سطرٍ (ADR 0097) لا يُرفَعُ ولا يُستثنى منه"
+  ],
+  "limitations": "لا يُثبت هذا الحزمةُ جاهزيّةَ نشرٍ أو إنتاج؛ الحَكَمُ على النقلِ هو فحوصُ CI على الطلب: verify وcore-contract-parity وcore-contract-freshness وexecution-roadmap."
+}
