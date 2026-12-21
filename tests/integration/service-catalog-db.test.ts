@@ -55,7 +55,10 @@ const SEEDED_KINDS = [
 ] as const;
 
 const HOUR_MS = 3_600_000;
-const DAY_START = Date.UTC(2026, 11, 21, 6, 0, 0);
+// الأساسُ نسبيٌّ إلى الساعةِ الحاليةِ (بعدَ سبعةِ أيّامٍ، 06:00 UTC): كانَ ثابتًا على
+// 2026-12-21 فصارَت الحجوزاتُ «في الماضي» ابتداءً من ذلك اليومِ وأخفقَت الاختباراتُ لسببِ تاريخٍ لا منطق.
+const DAY_START = ((now) =>
+  Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 7, 6, 0, 0))(new Date());
 const at = (hours: number): Date => new Date(DAY_START + hours * HOUR_MS);
 const uniqueCode = (prefix: string): string =>
   `${prefix}_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
