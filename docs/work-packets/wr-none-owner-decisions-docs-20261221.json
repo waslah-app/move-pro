@@ -1,20 +1,14 @@
 {
   "id": "wr-none-owner-decisions-docs-20261221",
   "goal": "WR-NONE: تصحيحُ وثائقِ Move Pro (AGENTS.md وORDER-20261012 وSTATUS) لتُعلِنَ أنّ قراراتِ المالكِ الأحدثَ تحكم: Render مستبعَد، لا Supabase القديم ولا ceezr-backups، المنتجاتُ مستقلّة، ولا يُنفَّذُ توجيهٌ قديمٌ يتعارض. وثائقُ فقط.",
-  "canonical_source": [
-    "AGENTS.md"
-  ],
+  "canonical_source": ["AGENTS.md"],
   "implementation": [
     "AGENTS.md",
     "docs/roadmap/execution/ORDER-20261012.md",
     "docs/roadmap/execution/STATUS.md"
   ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
   "affected_docs": [
     "AGENTS.md",
     "docs/roadmap/execution/ORDER-20261012.md",
