@@ -1,0 +1,18 @@
+{
+  "id": "wr-89-service-catalog-test-clock-20261221",
+  "goal": "WR-89: جعلُ أساسِ الوقتِ في tests/integration/service-catalog-db.test.ts نسبيًّا للساعةِ بدلَ تاريخٍ ثابتٍ صارَ ماضيًا يومَ 2026-12-21، فأخفقَت أربعةُ اختباراتِ حجزٍ لسببِ تاريخٍ لا منطق.",
+  "canonical_source": ["docs/roadmap/execution/STATUS.md"],
+  "implementation": ["tests/integration/service-catalog-db.test.ts"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/roadmap/execution/STATUS.md"],
+  "decision": "أساسُ الوقتِ = اليومُ UTC + 7 أيّامٍ عندَ 06:00؛ لا تغييرَ في المنطقِ المُختبَر ولا في الشيفرةِ الإنتاجيّة.",
+  "tests": ["tests/integration/service-catalog-db.test.ts"],
+  "evidence": [
+    {
+      "command": "فحصُ «تكامل على PostgreSQL حقيقي» في CI على رأسِ الطلب #98",
+      "result": "غيرُ مُتحقَّقٍ محليًّا (لا PostgreSQL)؛ الأربعةُ المخفقةُ على #97 (تشغيلاتٌ على 3b733cb5 و83faaf8a و694ecf50) ثابتةُ التاريخ"
+    }
+  ],
+  "not_done": ["أيُّ اختبارٍ آخرَ بتاريخٍ ثابتٍ لم يُجرَد (NOT VERIFIED)"]
+}
