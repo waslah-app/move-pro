@@ -5,14 +5,9 @@
   "implementation": ["docker/upstash-rest-shim/Dockerfile"],
   "state": ["docs/SYSTEM_STATE.md"],
   "roadmap": ["ROADMAP.md"],
-  "affected_docs": [
-    "docs/governance/DEPENDENCY_POLICY.md",
-    "docs/runtime-prerequisites.md"
-  ],
+  "affected_docs": ["docs/governance/DEPENDENCY_POLICY.md", "docs/runtime-prerequisites.md"],
   "decision": "لا بندَ وظيفيَّ (WR-NONE). صورةُ اختبارٍ مستقلّةٌ بحزمتِها وقفلِها لا تُشحَن ولا تمسُّ bun.lock الرئيسيّ، وتستعملُها وظيفةُ CI `chaos-multi-instance` (F5-06) وحدَها. توحيدُ إصدارِ Bun في سيرِ العملِ وصورِ الإنتاجِ باقٍ على 1.4.5 وطلبٌ منفصل.",
-  "tests": [
-    "CI: chaos-multi-instance (F5-06) يبني الصورةَ ويشغّلُ البوابةَ ضدّ Redis حقيقيٍّ عبرَ المحوّل"
-  ],
+  "tests": ["CI: chaos-multi-instance (F5-06) يبني الصورةَ ويشغّلُ البوابةَ ضدّ Redis حقيقيٍّ عبرَ المحوّل"],
   "evidence": [
     {
       "command": "CI على #99 رأس c4b97dd8: فوضى متعدد المثيلات (F5-06)",
