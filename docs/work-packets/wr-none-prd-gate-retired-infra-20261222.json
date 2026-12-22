@@ -1,0 +1,22 @@
+{
+  "id": "wr-none-prd-gate-retired-infra-20261222",
+  "goal": "WR-NONE: إعادةُ ستّةِ بنودٍ في بوابةِ جاهزيّةِ الإنتاج (PRD-001 وPRD-002 وPRD-003 وPRD-102 وPRD-103 وPRD-104) من Verified إلى Open، لأنّ أدلّتَها مقيسةٌ على Render وUpstash وSupabase jafuchojgxzeuvibkkfx وceezr-backups، وهي بنيةٌ استبعدَها المالك. وثائقُ فقط.",
+  "canonical_source": ["docs/governance/PRODUCTION_READINESS_GATE.md", "AGENTS.md"],
+  "implementation": ["docs/governance/PRODUCTION_READINESS_GATE.md"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/PRODUCTION_READINESS_GATE.md"],
+  "decision": "تخفيضُ الحالةِ مع حفظِ النصِّ السابقِ كما هو؛ لا يُحذَفُ دليلٌ تاريخيّ. يعودُ كلُّ بندٍ Verified بدليلٍ جديدٍ على البنيةِ المعتمَدة. البوابةُ كانت مانعةً قبلَ التغيير وتبقى مانعة.",
+  "tests": ["bun run scripts/check-production-readiness-gate.ts"],
+  "evidence": [
+    {
+      "command": "grep لبنيةِ الدليلِ في docs/evidence/production/PRD-00{1,2,3}-* وPRD-10{2,3,4}-* على main@ef5ca4cf",
+      "result": "PRD-001: Render وUpstash؛ PRD-002: Render؛ PRD-003: Supabase jafuchojgxzeuvibkkfx؛ PRD-102 وPRD-103: Render وSupabase؛ PRD-104: ceezr-backups"
+    }
+  ],
+  "not_done": [
+    "إعادةُ قياسِ أيِّ بندٍ على بنيةِ CasaOS؛ هذا يحتاجُ قرارَ المالكِ بأنّ CasaOS هي البنيةُ الإنتاجيّةُ المعتمَدةُ وإذنًا بالفحص",
+    "مراجعةُ صفوفِ STATUS.md الموسومةِ «نُشر في الإنتاج وتحقق منه» (28 صفًّا)؛ تُتابَعُ في تغييرٍ مستقلّ",
+    "حسمُ هويّةِ مشروعِ Supabase الحاليّ (قرارُ المالك)"
+  ]
+}
