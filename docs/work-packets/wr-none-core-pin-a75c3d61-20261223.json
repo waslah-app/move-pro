@@ -1,0 +1,49 @@
+{
+  "id": "wr-none-core-pin-a75c3d61-20261223",
+  "goal": "رفعُ تثبيتِ عقدِ CORE في Move Pro من `52f296a4` إلى التزامِ دمجِ Core #186 (`a75c3d61eeccbce6b9d685470cad766850ca161c`)، وإعادةُ نقلِ `transport/core-v1.yaml` حرفيًا من ذلكَ الالتزامِ مع بصمتِه وسطرِ سندِه، وإبقاءُ سقفِ ميزانِ التوثيقِ (ADR 0097) بلا رفعٍ ولا استثناء.",
+  "canonical_source": [
+    "docs/contracts/core/PROVENANCE.md"
+  ],
+  "implementation": [
+    ".github/workflows/ci.yml"
+  ],
+  "state": [
+    "docs/SYSTEM_STATE.md"
+  ],
+  "roadmap": [
+    "ROADMAP.md"
+  ],
+  "affected_docs": [
+    "docs/contracts/core/PROVENANCE.md",
+    "docs/contracts/core/transport/core-v1.yaml"
+  ],
+  "decision": "التثبيتُ يتبعُ التزامَ الدمجِ المُعلَنَ لا فرعًا متحرّكًا؛ والعقدُ يُنسَخُ بايتًا بايتًا ولا يُؤلَّف. الإضافةُ في PROVENANCE جرت داخلَ الفقرةِ القائمةِ، فبقيَ الملفُّ 400 سطرٍ.",
+  "tests": [
+    "bun scripts/check-docs-budget.ts",
+    "bun scripts/check-docs-hygiene.ts",
+    "bun scripts/check-core-contract-parity.ts",
+    "bun scripts/check-core-contract-freshness.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "git -C core show a75c3d61eeccbce6b9d685470cad766850ca161c:contracts/openapi/core-v1.yaml | sha256sum",
+      "result": "3701a85082f9e8149487a914962a02836bd6cca55d475af06c9679c476d8b162 = بصمةُ الملفِّ المنقول"
+    },
+    {
+      "command": "git grep \"trust/commands\" -- apps packages scripts tests",
+      "result": "فارغ: لا يستدعي MOVE المسارَ المجمَّد"
+    },
+    {
+      "command": "verify على main d09ca85c (التشغيل 51213913691)",
+      "result": "فشلَ في طزاجةِ العقودِ المنقولةِ بعدَ دمجِ Core #186؛ هذا الطلبُ هو الإصلاح"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا كتابةَ بياناتِ إنتاج",
+    "لا تغييرَ لعقدِ CORE ولا للبصمةِ إلّا بمطابقةِ المصدرِ بايتًا",
+    "سقفُ الوثيقةِ 400 سطرٍ (ADR 0097) لا يُرفَعُ ولا يُستثنى منه"
+  ],
+  "limitations": "لا تُثبتُ هذه الحزمةُ جاهزيّةَ نشرٍ أو إنتاج؛ الحَكَمُ على النقلِ فحوصُ CI على الطلب: verify وcore-contract-parity وcore-contract-freshness وexecution-roadmap ورحلةُ ربطِ CORE الحيّة."
+}
