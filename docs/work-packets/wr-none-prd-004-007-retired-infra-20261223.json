@@ -1,0 +1,35 @@
+{
+  "id": "wr-none-prd-004-007-retired-infra-20261223",
+  "goal": "WR-NONE: تدقيقُ بنودِ PRD-004 حتى PRD-007 (ADR-Closed بـADR 0250) بعدَ تقاعدِ Render. PRD-004 إلى Open لأنّ شرطَ قبولِه render.yaml المتقاعد؛ وPRD-005/006/007 تبقى ADR-Closed بشرطٍ شيفريٍّ محروس، مع وسمِ القياسِ الحيِّ NOT VERIFIED. وثائقُ فقط.",
+  "canonical_source": [
+    "docs/governance/PRODUCTION_READINESS_GATE.md",
+    "docs/adr/0250-prd-004-007-platform-decisions.md"
+  ],
+  "implementation": ["docs/governance/PRODUCTION_READINESS_GATE.md"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/PRODUCTION_READINESS_GATE.md"],
+  "decision": "تخفيضُ PRD-004 وحدَه مع حفظِ النصِّ السابق؛ لا يُحذَفُ دليلٌ تاريخيّ ولا يُعدَّلُ ADR 0250. البوابةُ كانت مانعةً وتبقى مانعة.",
+  "tests": [
+    "bun run scripts/check-production-readiness-gate.ts",
+    "bun scripts/check-security-headers.ts",
+    "bun scripts/check-ui-contrast.ts",
+    "bun test tests/unit/prd-004-007-decisions.test.ts apps/miniapp/src/tg/readable.test.ts"
+  ],
+  "evidence": [
+    {
+      "command": "ls render.yaml; git log --oneline -- render.yaml (main@d09ca85c)",
+      "result": "render.yaml غيرُ موجود؛ أُحيلَ إلى deploy/legacy/render/render.yaml.retired في cfd88763"
+    },
+    {
+      "command": "grep sourcemap apps/miniapp/vite.config.ts؛ check-security-headers؛ check-ui-contrast؛ bun test للحارسَين",
+      "result": "sourcemap: false؛ الفحصان ناجحان (HSTS مكتوب، 14 زوجَ تباين)؛ 10 pass 0 fail"
+    }
+  ],
+  "not_done": [
+    "قياسُ أيِّ بندٍ حيًّا على بنيةٍ معتمَدة؛ يحتاجُ قرارَ المالكِ بالبنيةِ الإنتاجيّةِ وإذنًا بالفحص",
+    "مصدرُ حقيقةٍ لإعادةِ كتابةِ /v1 على البنيةِ المعتمَدة (يُغلِقُ PRD-004)",
+    "إعادةُ النظرِ في includeSubDomains لـHSTS بعدَ اعتمادِ نطاقِ الإنتاج (قرارُ المالك/DNS)",
+    "صفوفُ STATUS.md الـ28 الموسومةُ «نُشر في الإنتاج وتحقق منه»؛ تُتابَعُ في تغييرٍ مستقلّ"
+  ]
+}
