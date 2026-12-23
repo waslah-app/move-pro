@@ -1,6 +1,6 @@
 {
   "id": "wr-none-status-production-rows-audit-20261223",
-  "goal": "WR-NONE: تدقيقُ 24 صفًّا في STATUS.md حالتُها «نُشر في الإنتاج وتحقق منه» وتخفيضُها كلِّها إلى المستوى الذي يثبتُه دليلٌ قائمٌ على main: سبعةٌ مقيسةٌ على Render وSupabase القديم، و17 على CasaOS بقرارِ المالك 2026-12-23 أنّ CasaOS ليست البنيةَ الإنتاجيّةَ الرسميّة. وثائقُ فقط.",
+  "goal": "WR-NONE: تدقيقُ 24 صفًّا في STATUS.md حالتُها «نُشر في الإنتاج وتحقق منه» وتخفيضُها كلِّها إلى المستوى الذي يثبتُه دليلٌ قائمٌ على main: سبعةٌ مقيسةٌ على Render المستبعَد، و17 على CasaOS، ولا بنيةَ إنتاجيّةً معتمَدةً متحقَّقًا منها على main يتطلّبُها المستوى 5. وثائقُ فقط.",
   "canonical_source": ["docs/roadmap/execution/STATUS.md", "docs/roadmap/execution/README.md"],
   "implementation": ["docs/roadmap/execution/STATUS.md"],
   "state": ["docs/SYSTEM_STATE.md"],
@@ -9,12 +9,12 @@
     "docs/roadmap/execution/STATUS.md",
     "docs/audits/13-status-production-rows-audit-20261223.md"
   ],
-  "decision": "لا يُمنحُ بندٌ حالةً أعلى ممّا يثبتُه دليلُه (سلّمُ STATUS)؛ دليلُ نشرٍ على بنيةٍ مستبعَدةٍ لا يثبتُ المستوى 5. يُحفَظُ النصُّ السابق. قرارُ المالك 2026-12-23: CasaOS ليست البنيةَ الإنتاجيّةَ الرسميّة؛ أدلّتُها تاريخيّةٌ تبقى في الصفوف.",
+  "decision": "لا يُمنحُ بندٌ حالةً أعلى ممّا يثبتُه دليلُه (سلّمُ STATUS)؛ المستوى 5 يتطلّبُ بنيةً إنتاجيّةً معتمَدةً ومتحقَّقًا منها، ولا سجلَّ اعتمادٍ كهذا على main؛ ودليلٌ على Render المستبعَدِ لا يثبتُه. يُحفَظُ النصُّ السابق، وأدلّةُ CasaOS تاريخيّةٌ تبقى في الصفوف. وضعُ Supabase `jafuchojgxzeuvibkkfx` غيرُ محسومٍ ولا يستندُ إليه التخفيض.",
   "tests": ["bun scripts/check-execution-roadmap.ts", "node scripts/check-roadmap.mjs"],
   "evidence": [
     {
       "command": "grep لمضيفِ الدليلِ في docs/evidence/production المذكورةِ في كلِّ صفٍّ (main@d09ca85c)",
-      "result": "7 صفوفٍ: Render وSupabase jafuchojgxzeuvibkkfx؛ 17 صفًّا: CasaOS"
+      "result": "7 صفوفٍ: Render (وقاعدةُ Supabase jafuchojgxzeuvibkkfx، وضعُها غيرُ محسوم)؛ 17 صفًّا: CasaOS"
     },
     {
       "command": "عددُ (pass)/(skip)/(fail) لكلِّ بادئةٍ في سجلِّ الوظيفة 158187118299 (تكامل على PostgreSQL حقيقي، main d09ca85c)",
