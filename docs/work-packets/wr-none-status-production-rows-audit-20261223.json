@@ -1,0 +1,32 @@
+{
+  "id": "wr-none-status-production-rows-audit-20261223",
+  "goal": "WR-NONE: تدقيقُ 24 صفًّا في STATUS.md حالتُها «نُشر في الإنتاج وتحقق منه» وتخفيضُها كلِّها إلى المستوى الذي يثبتُه دليلٌ قائمٌ على main: سبعةٌ مقيسةٌ على Render المستبعَد، و17 على CasaOS، ولا بنيةَ إنتاجيّةً معتمَدةً متحقَّقًا منها على main يتطلّبُها المستوى 5. وثائقُ فقط.",
+  "canonical_source": ["docs/roadmap/execution/STATUS.md", "docs/roadmap/execution/README.md"],
+  "implementation": ["docs/roadmap/execution/STATUS.md"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/roadmap/execution/STATUS.md",
+    "docs/audits/13-status-production-rows-audit-20261223.md"
+  ],
+  "decision": "لا يُمنحُ بندٌ حالةً أعلى ممّا يثبتُه دليلُه (سلّمُ STATUS)؛ المستوى 5 يتطلّبُ بنيةً إنتاجيّةً معتمَدةً ومتحقَّقًا منها، ولا سجلَّ اعتمادٍ كهذا على main؛ ودليلٌ على Render المستبعَدِ لا يثبتُه. يُحفَظُ النصُّ السابق، وأدلّةُ CasaOS تاريخيّةٌ تبقى في الصفوف. وضعُ Supabase `jafuchojgxzeuvibkkfx` غيرُ محسومٍ ولا يستندُ إليه التخفيض.",
+  "tests": ["bun scripts/check-execution-roadmap.ts", "node scripts/check-roadmap.mjs"],
+  "evidence": [
+    {
+      "command": "grep لمضيفِ الدليلِ في docs/evidence/production المذكورةِ في كلِّ صفٍّ (main@d09ca85c)",
+      "result": "7 صفوفٍ: Render (وقاعدةُ Supabase jafuchojgxzeuvibkkfx، وضعُها غيرُ محسوم)؛ 17 صفًّا: CasaOS"
+    },
+    {
+      "command": "عددُ (pass)/(skip)/(fail) لكلِّ بادئةٍ في سجلِّ الوظيفة 158187118299 (تكامل على PostgreSQL حقيقي، main d09ca85c)",
+      "result": "WR-04 26/0/0 · WR-05 6/0/0 · WR-09 10/0/0 · WR-12 4/0/0"
+    },
+    {
+      "command": "عددُ (pass)/(fail) لكلِّ بادئةٍ في سجلّاتِ الوظيفتَين 158218719899 (تكامل على PostgreSQL حقيقي) و158218720656 (verify) على main 03598146",
+      "result": "WR-32 12 · WR-33 5 · WR-34 16 · WR-42 10 · WR-45 1 · WR-48 24 · WR-49 3 · WR-52 11 · WR-56 6 على قاعدةٍ حقيقيّة، 0 fail؛ WR-44/47/50/51/54/55 وحدويّةٌ فقط؛ WR-28/43 لا اختبارَ باسمِ البند"
+    }
+  ],
+  "not_done": [
+    "اعتمادُ بنيةٍ إنتاجيّةٍ رسميّةٍ وقياسُ البنودِ عليها (قرارُ المالك)",
+    "أيُّ قياسٍ حيٍّ على أيِّ مضيف"
+  ]
+}
