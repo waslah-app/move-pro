@@ -1,0 +1,28 @@
+{
+  "id": "wr-none-status-production-rows-audit-20261223",
+  "goal": "WR-NONE: تدقيقُ 24 صفًّا في STATUS.md حالتُها «نُشر في الإنتاج وتحقق منه»؛ تخفيضُ السبعةِ المقيسةِ على Render وSupabase القديم إلى المستوى الذي يثبتُه دليلٌ قائمٌ على main، وإبقاءُ صفوفِ CasaOS بانتظارِ قرارِ المالك. وثائقُ فقط.",
+  "canonical_source": ["docs/roadmap/execution/STATUS.md", "docs/roadmap/execution/README.md"],
+  "implementation": ["docs/roadmap/execution/STATUS.md"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/roadmap/execution/STATUS.md",
+    "docs/audits/13-status-production-rows-audit-20261223.md"
+  ],
+  "decision": "لا يُمنحُ بندٌ حالةً أعلى ممّا يثبتُه دليلُه (سلّمُ STATUS)؛ دليلُ نشرٍ على بنيةٍ مستبعَدةٍ لا يثبتُ المستوى 5. يُحفَظُ النصُّ السابق.",
+  "tests": ["bun scripts/check-execution-roadmap.ts", "node scripts/check-roadmap.mjs"],
+  "evidence": [
+    {
+      "command": "grep لمضيفِ الدليلِ في docs/evidence/production المذكورةِ في كلِّ صفٍّ (main@d09ca85c)",
+      "result": "7 صفوفٍ: Render وSupabase jafuchojgxzeuvibkkfx؛ 17 صفًّا: CasaOS"
+    },
+    {
+      "command": "عددُ (pass)/(skip)/(fail) لكلِّ بادئةٍ في سجلِّ الوظيفة 158187118299 (تكامل على PostgreSQL حقيقي، main d09ca85c)",
+      "result": "WR-04 26/0/0 · WR-05 6/0/0 · WR-09 10/0/0 · WR-12 4/0/0"
+    }
+  ],
+  "not_done": [
+    "قرارُ المالكِ: هل CasaOS هي البنيةُ الإنتاجيّةُ المعتمَدة (يحسمُ 17 صفًّا)",
+    "أيُّ قياسٍ حيٍّ على أيِّ مضيف"
+  ]
+}
