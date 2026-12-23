@@ -1,0 +1,24 @@
+{
+  "id": "wr-none-neutral-jafucho-wording-20261223",
+  "goal": "WR-NONE: صياغةٌ محايدةٌ لمشروعِ Supabase jafuchojgxzeuvibkkfx في تصحيحاتِ 2026-12-22 لبوابةِ الجاهزيّة: لا يُنسَبُ إلى المالكِ استبعادٌ لم يُسجَّل. وثائقُ فقط.",
+  "canonical_source": ["AGENTS.md", "docs/governance/PRODUCTION_READINESS_GATE.md"],
+  "implementation": [
+    "docs/governance/PRODUCTION_READINESS_GATE.md",
+    "docs/work-packets/wr-none-prd-gate-retired-infra-20261222.json"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/PRODUCTION_READINESS_GATE.md"],
+  "decision": "AGENTS.md (تصحيح 2026-12-21): Render مستبعَدٌ كلّيًّا، ولا استخدامَ لـSupabase القديم ولا لـceezr-backups، أمّا كونُ مشروعِ Supabase هذا هو «القديم» فـNOT VERIFIED وقرارُه للمالك. فلا يُوصَفُ بأنّه مستبعَد. لا تتغيّرُ أيُّ حالة: PRD-001/002/003/102/103/104 تبقى Open لأنّه لا بنيةَ إنتاجيّةً معتمَدةً متحقَّقًا منها على main.",
+  "tests": ["bun run scripts/check-production-readiness-gate.ts"],
+  "evidence": [
+    {
+      "command": "rg -n 'استبعدَها المالك' docs ROADMAP.md | rg 'jafucho|Supabase'",
+      "result": "لا نتيجة بعدَ التغيير (كانت 9 مواضعَ من fdfca515)"
+    }
+  ],
+  "not_done": [
+    "حسمُ وضعِ jafuchojgxzeuvibkkfx (قرارُ المالك)",
+    "مواءمةُ AGENTS.md:15 («منصّةُ التشغيلِ المستهدفة: خادمُ CasaOS») مع قرارِ المالكِ حينَ يُسجَّل"
+  ]
+}
