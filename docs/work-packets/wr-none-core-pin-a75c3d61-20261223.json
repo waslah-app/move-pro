@@ -1,18 +1,10 @@
 {
   "id": "wr-none-core-pin-a75c3d61-20261223",
   "goal": "رفعُ تثبيتِ عقدِ CORE في Move Pro من `52f296a4` إلى التزامِ دمجِ Core #186 (`a75c3d61eeccbce6b9d685470cad766850ca161c`)، وإعادةُ نقلِ `transport/core-v1.yaml` حرفيًا من ذلكَ الالتزامِ مع بصمتِه وسطرِ سندِه، وإبقاءُ سقفِ ميزانِ التوثيقِ (ADR 0097) بلا رفعٍ ولا استثناء.",
-  "canonical_source": [
-    "docs/contracts/core/PROVENANCE.md"
-  ],
-  "implementation": [
-    ".github/workflows/ci.yml"
-  ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
+  "canonical_source": ["docs/contracts/core/PROVENANCE.md"],
+  "implementation": [".github/workflows/ci.yml"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
   "affected_docs": [
     "docs/contracts/core/PROVENANCE.md",
     "docs/contracts/core/transport/core-v1.yaml"
