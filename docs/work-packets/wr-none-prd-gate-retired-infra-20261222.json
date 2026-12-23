@@ -1,6 +1,6 @@
 {
   "id": "wr-none-prd-gate-retired-infra-20261222",
-  "goal": "WR-NONE: إعادةُ ستّةِ بنودٍ في بوابةِ جاهزيّةِ الإنتاج (PRD-001 وPRD-002 وPRD-003 وPRD-102 وPRD-103 وPRD-104) من Verified إلى Open، لأنّ أدلّتَها مقيسةٌ على Render وUpstash وSupabase jafuchojgxzeuvibkkfx وceezr-backups، وهي بنيةٌ استبعدَها المالك. وثائقُ فقط.",
+  "goal": "WR-NONE: إعادةُ ستّةِ بنودٍ في بوابةِ جاهزيّةِ الإنتاج (PRD-001 وPRD-002 وPRD-003 وPRD-102 وPRD-103 وPRD-104) من Verified إلى Open، لأنّ أدلّتَها مقيسةٌ على Render وUpstash وSupabase jafuchojgxzeuvibkkfx وceezr-backups؛ Render وceezr-backups مستبعَدان بقرارِ المالك، ووضعُ jafuchojgxzeuvibkkfx غيرُ محسوم (NOT VERIFIED، قرارُ المالك؛ صياغةٌ محايدةٌ 2026-12-23). وثائقُ فقط.",
   "canonical_source": ["docs/governance/PRODUCTION_READINESS_GATE.md", "AGENTS.md"],
   "implementation": ["docs/governance/PRODUCTION_READINESS_GATE.md"],
   "state": ["docs/SYSTEM_STATE.md"],
