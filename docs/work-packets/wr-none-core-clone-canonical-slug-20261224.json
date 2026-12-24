@@ -1,0 +1,31 @@
+{
+  "id": "wr-none-core-clone-canonical-slug-20261224",
+  "goal": "WR-NONE: خطوةُ طزاجةِ عقودِ CORE في CI تستنسخُ waslah-app/core مباشرةً بدلَ الاسمِ القديمِ uxxxug/wasla-core الذي لا يعمل إلّا عبر تحويلِ النقلِ في GitHub. CI فقط.",
+  "canonical_source": [
+    ".github/workflows/ci.yml"
+  ],
+  "implementation": [
+    ".github/workflows/ci.yml"
+  ],
+  "state": [
+    "docs/SYSTEM_STATE.md"
+  ],
+  "roadmap": [
+    "ROADMAP.md"
+  ],
+  "affected_docs": [],
+  "decision": "تدقيقُ الاستلام 2026-12-24: الاعتمادُ على تحويلِ النقلِ هشٌّ (ينكسرُ إن أُنشئَ مستودعٌ بالاسمِ القديم أو أُزيلَ التحويل). نفسُ المحتوى ونفسُ الرأس؛ لا صلاحيّةَ ولا سرّ.",
+  "tests": [
+    "git clone --quiet --no-tags https://github.com/waslah-app/core.git && bun run scripts/check-core-contract-freshness.ts --from-dir=<clone>"
+  ],
+  "evidence": [
+    {
+      "command": "git grep -n 'github.com/uxxxug/wasla-core' -- .github",
+      "result": "لا نتيجة بعدَ التغيير (كان موضعٌ واحدٌ تنفيذيّ في ci.yml)"
+    }
+  ],
+  "not_done": [
+    "تعليقاتُ core-contract-freshness.yml وdoc-gate-integrity.yml التي تذكرُ الاسمَ القديم بقيت كما هي (تعليقات؛ وملفُّ doc-gate مثبَّتُ البصمة)"
+  ],
+  "no_other_affected_docs_reason": "تغييرُ رابطِ الاستنساخِ في خطوةِ CI واحدة؛ لا وثيقةَ تصفُ هذا الرابطَ غيرَ تعليقِ الخطوةِ نفسِها (حُدِّث)."
+}
