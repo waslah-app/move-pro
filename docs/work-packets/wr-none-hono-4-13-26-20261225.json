@@ -1,0 +1,25 @@
+{
+  "id": "wr-none-hono-4-13-26-20261225",
+  "goal": "WR-NONE: رفعُ hono يدويًا من 4.13.18 إلى ^4.13.26 (يُحَلُّ إلى 4.13.28) لإغلاقِ تنبيه Dependabot #3 (GHSA-fchq-xxfc-3c5m، LOW، ملاحظة المراجعة HONO-01). اعتمادياتٌ فقط؛ لا شيفرة.",
+  "canonical_source": ["package.json"],
+  "implementation": ["package.json", "bun.lock", "package-lock.json"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/DEPENDENCY_POLICY.md"],
+  "decision": "مراجعةُ 2026-12-25 الجولة 3: التحديثُ الأمنيُّ الآليُّ لمُدخَلِ الجذرِ معطَّلٌ بـEPATCHNOTFOUND منذ 2026-12-05 (التأجيل dependabot-root-npm-epatchnotfound، إعادةُ تقييمٍ 2027-01-12)، فيُرفَعُ hono يدويًا. المشروعُ لا يستوردُ hono/aws-lambda. الرقعةُ على postgres و dependabot.yml لا يتغيّران (DEP-01 قرارُ المالك).",
+  "tests": ["bun run typecheck", "bun test tests/unit"],
+  "evidence": [
+    {
+      "command": "bun run typecheck && bun test tests/unit",
+      "result": "typecheck نظيف؛ 8163 pass و0 fail في 583 ملفًّا على hono 4.13.28"
+    },
+    {
+      "command": "grep hono في bun.lock وpackage-lock.json",
+      "result": "hono@4.13.28 في الملفّين بالبصمةِ نفسِها (sha512-LasKPaq2…)"
+    }
+  ],
+  "not_done": [
+    "إغلاقُ التنبيه #3 يُقرأُ بعد الدمج",
+    "package-lock.json غيرُ متزامنٍ مع apps/miniapp/package.json على main قبل هذا الطلب (preact-render-to-string 6.8.4 مفقود)؛ لم يُصلَح هنا لإبقاءِ الفرقِ على hono وحدَه"
+  ]
+}
