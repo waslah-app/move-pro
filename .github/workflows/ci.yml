@@ -1875,7 +1875,8 @@ jobs:
       # تحديثٌ (2026-12-16): إلى 38d4275 (دمجُ Core #153، ADR 0035) — أوّلُ main فيه مسارا المحو؛
       # `tests/core-live/core-erasure-live.test.ts` يُشغِّلُ عميلَ المحوِ عليه.
       # تحديثٌ (2026-12-23): إلى a75c3d6 (دمجُ Core #186، ADR 0039) — تجميدُ كتابةِ trust الإرثيّة؛ لا يمسُّ ربطَ الحسابات.
-      WASLA_CORE_SHA: a75c3d61eeccbce6b9d685470cad766850ca161c
+      # تحديثٌ (2026-12-26): إلى da9e2c5 (main بعدَ Core #199/#200) — `core-v1.yaml` مطابقٌ بايتًا؛ تغيّرَ `contracts/registry.json` وحدَه (XPIN-02).
+      WASLA_CORE_SHA: da9e2c5e4a3796b7452ceab6129013d44ae1b54a
       PG_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

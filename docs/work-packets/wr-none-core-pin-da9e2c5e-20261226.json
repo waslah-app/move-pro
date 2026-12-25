@@ -1,0 +1,31 @@
+{
+  "id": "wr-none-core-pin-da9e2c5e-20261226",
+  "goal": "رفعُ تثبيتِ عقدِ CORE في Move Pro من `a75c3d61` إلى main الحاليِّ في Core (`da9e2c5e4a3796b7452ceab6129013d44ae1b54a`) بعدَ XPIN-02، دونَ نقلِ عقدٍ لأنّ `core-v1.yaml` مطابقٌ بايتًا.",
+  "canonical_source": ["docs/contracts/core/PROVENANCE.md"],
+  "implementation": [".github/workflows/ci.yml"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/wasla-pro/14-test-log.md",
+    "docs/wasla-pro/14-test-log-core-pin-da9e2c5e.md"
+  ],
+  "decision": "التثبيتُ يتبعُ main الحاليَّ في Core؛ سطرُ السندِ يبقى على التزامِ النقلِ لأنّ الملفَّ لم يتغيّر.",
+  "tests": [
+    "bun scripts/check-core-contract-freshness.ts",
+    "bun scripts/check-core-contract-parity.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "git -C core show da9e2c5e:contracts/openapi/core-v1.yaml | sha256sum",
+      "result": "3701a85082f9e8149487a914962a02836bd6cca55d475af06c9679c476d8b162 = بصمةُ الملفِّ المنقول"
+    },
+    {
+      "command": "git -C core diff --name-only a75c3d61 da9e2c5e -- contracts db",
+      "result": "contracts/registry.json وحدَه"
+    }
+  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا كتابةَ بياناتِ إنتاج", "لا تغييرَ لعقدِ CORE"],
+  "limitations": "لا تُثبتُ جاهزيّةَ نشرٍ أو إنتاج؛ الحَكَمُ رحلةُ ربطِ CORE الحيّة وفحوصُ CI على الطلب."
+}
