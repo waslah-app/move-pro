@@ -94,7 +94,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bun.lock
           git commit -m "chore(deps): مزامنةُ bun.lock مع package.json (D-09 · ADR 0142)"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${BRANCH}"
+          # 108-I1 (2026-12-25): الرمزُ في ترويسةٍ لهذا الأمرِ وحدَه، لا داخلَ الرابط.
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "HEAD:${BRANCH}"
 
       - name: استدعاءُ CI على الفرعِ بعدَ الدفعِ
         if: steps.diff.outputs.changed == 'lockfile'

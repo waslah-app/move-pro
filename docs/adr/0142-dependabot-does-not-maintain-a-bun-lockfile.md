@@ -98,3 +98,7 @@ error: lockfile had changes, but lockfile is frozen
 - **الدليل:** `tests/unit/dependabot-lockfile-workflow.test.ts` (6 حالات) — على main يفشلُ اختبارُ الملفِّ الحقيقيِّ بأربعِ مشكلات، وبعد التغيير 6/6.
 - **ما لا يُدَّعى:** أنَّ الدورةَ الكاملةَ تعملُ بعد التغيير. هي ما زالت غيرَ مقيسةٍ (§٦)، ودفعُ الرمزِ عبر URL يُقاسُ في أوّلِ دورةِ Dependabot.
 
+
+## ٨) تحديثٌ مؤرَّخ — 2026-12-25: الرمزُ خارجَ رابطِ الدفع (108-I1)
+
+خطوةُ الدفعِ تُمرِّرُ `GITHUB_TOKEN` في `http.extraheader` لأمرِ `git push origin` وحدَه بدلَ `https://x-access-token:…@github.com/…`. الصلاحيّاتُ كما هي، والدورةُ الكاملةُ ما زالت غيرَ مقيسة (§٦). الحزمة: `docs/work-packets/wr-none-workflow-permissions-push-header-20261225.json`.

@@ -21,6 +21,12 @@ on:
   merge_group:
     types: [checks_requested]
 
+# 2026-12-25 (ملاحظة المراجعة 108-I2): صلاحيّةُ القراءةِ صريحةٌ هنا، فلا تعتمدُ على
+# إعدادِ المستودعِ (`default_workflow_permissions` اليومَ `read`). لا وظيفةَ في هذا
+# السيرِ تستعملُ `GITHUB_TOKEN`؛ يفرضُها `tests/unit/ci-workflow-permissions.test.ts`.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
