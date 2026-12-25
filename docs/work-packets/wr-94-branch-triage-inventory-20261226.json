@@ -1,0 +1,29 @@
+{
+  "id": "wr-94-branch-triage-inventory-20261226",
+  "goal": "WR-94 (الشقّ الأوّل): جردٌ آليٌّ للقراءةِ فقط لكلِّ الفروعِ البعيدةِ في waslah-app/move-pro وتصنيفُها بحسبِ الدمجِ وحالةِ الـPR، دونَ وسمٍ أو حذف. وثائقُ فقط.",
+  "canonical_source": [
+    "docs/roadmap/execution/STATUS.md",
+    "docs/decisions/DEC-26-20261212-master-completion-directive.md"
+  ],
+  "implementation": ["docs/audits/14-wr-94-branch-triage-inventory-20261226.md"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/roadmap/execution/STATUS.md",
+    "docs/governance/EXECUTION_STATE_2026-12.md",
+    "docs/audits/14-wr-94-branch-triage-inventory-20261226.md"
+  ],
+  "decision": "الجردُ قبلَ أيِّ وسمٍ أو حذف؛ الحذفُ لا يجري في هذا الطلب. العددُ المقيسُ (82) يحلُّ محلَّ لقطةِ 34 في السرد دونَ تعديلِ نصِّ البندِ الأصليّ.",
+  "tests": ["bun scripts/check-execution-roadmap.ts", "node scripts/check-roadmap.mjs"],
+  "evidence": [
+    {
+      "command": "git rev-list --left-right --count + git cherry لكلِّ فرعٍ مقابلَ origin/main 8a676f01، وgh pr list --state all",
+      "result": "A 60 · B 2 · C 9 · D 10 · E 1 (المجموع 82)"
+    }
+  ],
+  "not_done": [
+    "وسمُ archive/<branch> وحذفُ الفروع",
+    "مراجعةُ commits الفئةِ C",
+    "الشقُّ الثاني: صدقُ الوثائقِ مقابلَ الشيفرة"
+  ]
+}
