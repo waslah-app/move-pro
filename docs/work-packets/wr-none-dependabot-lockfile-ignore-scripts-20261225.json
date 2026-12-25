@@ -1,0 +1,26 @@
+{
+  "id": "wr-none-dependabot-lockfile-ignore-scripts-20261225",
+  "goal": "WR-NONE: سيرُ مزامنةِ قفلِ Dependabot لا يُشغِّلُ سكربتاتِ دورةِ حياةِ الحزمِ ولا يحفظُ GITHUB_TOKEN في .git/config (ملاحظة المراجعة SC-01). CI فقط.",
+  "canonical_source": [".github/workflows/dependabot-lockfile.yml"],
+  "implementation": [
+    ".github/workflows/dependabot-lockfile.yml",
+    "tests/unit/dependabot-lockfile-workflow.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/adr/0142-dependabot-does-not-maintain-a-bun-lockfile.md",
+    "docs/governance/DEPENDENCY_POLICY.md"
+  ],
+  "decision": "مراجعةُ 2026-12-25 (SC-01، MEDIUM): خطوةُ bun install --frozen-lockfile كانت تُشغِّلُ سكربتاتِ الحزمِ والرمزُ بصلاحيّةِ كتابةٍ محفوظٌ في .git/config. الصلاحيّاتُ كما هي؛ الرمزُ يُمرَّرُ لخطوةِ الدفعِ وحدَها.",
+  "tests": ["bun test tests/unit/dependabot-lockfile-workflow.test.ts"],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/dependabot-lockfile-workflow.test.ts",
+      "result": "على main: اختبارُ الملفِّ الحقيقيِّ يفشلُ بأربعِ مشكلات (install بلا --ignore-scripts، persist-credentials: true، github.ref_name داخلَ run مرّتين). بعد التغيير: 6/6"
+    }
+  ],
+  "not_done": [
+    "دورةُ Dependabot الكاملةُ (دفعٌ عبر URL ثمَّ استدعاءُ CI) غيرُ مقيسة؛ تُقاسُ في أوّلِ دورةٍ قادمة"
+  ]
+}

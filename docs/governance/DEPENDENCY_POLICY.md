@@ -78,3 +78,13 @@
 تستنسخُ CORE من الاسمِ القانونيِّ `https://github.com/waslah-app/core.git`. كان الرابطُ `uxxxug/wasla-core`،
 وهو يعملُ عبرَ تحويلِ النقلِ في GitHub فقط. المستودعُ والرأسُ لم يتغيّرا، والخطوةُ لا تستعملُ رمزًا ولا سرًّا.
 الحزمة: `docs/work-packets/wr-none-core-clone-canonical-slug-20261224.json`.
+
+## ٨. سيرُ مزامنةِ القفلِ لا يُشغِّلُ سكربتاتِ الحزمِ (2026-12-25، SC-01)
+
+`.github/workflows/dependabot-lockfile.yml` (ADR 0142) يُثبِّتُ حزمًا جلبَها Dependabot ومعه رمزٌ بصلاحيّةِ كتابة. القواعدُ:
+- كلُّ `bun install` فيه يحملُ `--ignore-scripts`، فلا تُشغَّلُ سكربتاتُ دورةِ حياةِ الحزم.
+- الـcheckout بـ`persist-credentials: false`، فلا يُحفَظُ الرمزُ في `.git/config`.
+- الرمزُ يُمرَّرُ لخطوةِ الدفعِ (واستدعاءِ CI) وحدَها عبر `env`، و`github.ref_name` يمرُّ عبر `env: BRANCH` لا داخلَ السكربت.
+
+يفرضُها `tests/unit/dependabot-lockfile-workflow.test.ts`. الحزمة: `docs/work-packets/wr-none-dependabot-lockfile-ignore-scripts-20261225.json`.
+
