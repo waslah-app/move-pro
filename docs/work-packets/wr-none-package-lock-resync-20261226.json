@@ -1,0 +1,24 @@
+{
+  "id": "wr-none-package-lock-resync-20261226",
+  "goal": "WR-NONE: إعادةُ مزامنةِ package-lock.json مع apps/miniapp/package.json (preact-render-to-string 6.8.3 → 6.8.4، الانحرافُ منذ move-pro #65) واختبارٌ يفشلُ عند عدمِ التزامن (ملاحظة المراجعة LOCK-01). لا شيفرةَ ولا bun.lock.",
+  "canonical_source": ["package-lock.json"],
+  "implementation": ["package-lock.json", "tests/unit/package-lock-sync.test.ts"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/DEPENDENCY_POLICY.md"],
+  "decision": "مراجعةُ 2026-12-25 الجولة 4 (LOCK-01، LOW). الإصدارُ الجديدُ هو نفسُه في bun.lock (البصمةُ نفسُها)، فلا يتغيّرُ المثبَّت. فروقُ npm/bun الخمسةُ في الاعتمادياتِ المباشرةِ داخلَ النطاقِ نفسِه لا تُعالَجُ هنا لأنّ مواءمتَها تمسُّ bun.lock أو تتطلّبُ تحريرًا يدويًّا للشجرةِ المتعدّية.",
+  "tests": ["bun test tests/unit/package-lock-sync.test.ts", "npm ci --ignore-scripts --dry-run"],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/package-lock-sync.test.ts",
+      "result": "على قفلِ main: يفشلُ اختبارُ الملفّاتِ الحقيقيّة (preact-render-to-string 6.8.4 مقابل 6.8.3). بعد التغيير: 5/5"
+    },
+    {
+      "command": "npm ci --ignore-scripts --dry-run",
+      "result": "يفشلُ على main بـEUSAGE؛ ينجحُ بعد التغيير"
+    }
+  ],
+  "not_done": [
+    "grammy وreact وreact-dom و@types/react و@types/react-dom: npm يحلُّها إلى إصداراتٍ أحدثَ من bun.lock داخلَ النطاقِ نفسِه؛ مواءمتُها قرارٌ لاحق"
+  ]
+}

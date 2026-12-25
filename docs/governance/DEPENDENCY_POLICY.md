@@ -104,3 +104,24 @@
 
 الحزمة: `docs/work-packets/wr-none-hono-4-13-26-20261225.json`.
 
+## ١١. تزامنُ `package-lock.json` (2026-12-26، LOCK-01)
+
+- تنبيهاتُ Dependabot تقرأُ `package-lock.json`، والتثبيتُ في CI والتشغيلِ من `bun.lock`.
+- منذ #65 رفعَ Dependabot `preact-render-to-string` إلى 6.8.4 في `apps/miniapp/package.json` و`bun.lock`، وبقي `package-lock.json` على 6.8.3، فكان `npm ci` يفشلُ بـ`EUSAGE`.
+- صُحِّحَ إلى 6.8.4 بالبصمةِ نفسِها في `bun.lock`، فلا يتغيّرُ المثبَّت.
+- لماذا حُذِفَ المدخلُ القديمُ قبلَ التشغيل: `npm install --package-lock-only --ignore-scripts` وحدَه أبقى 6.8.3 في الجذرِ نظيرًا اختياريًّا لـ`preact`، وأضافَ نسخةً متداخلةً 6.8.4 تحت `apps/miniapp`. فحُذِفَ مدخلُ الجذرِ القديمُ ثمَّ أُعيدَ التشغيل، فصارت نسخةً واحدةً 6.8.4 كما في `bun.lock`. وتشغيلُه مرّةً ثانيةً لا يغيّرُ شيئًا.
+- `tests/unit/package-lock-sync.test.ts` يفشلُ إن سجّلَ القفلُ نطاقًا يخالفُ أيَّ `package.json`.
+- **فرقٌ باقٍ غيرُ معالَج:** npm يحلُّ خمسَ اعتمادياتٍ مباشرةٍ داخلَ نطاقاتِها إلى إصداراتٍ تختلفُ عن `bun.lock`، فقد يُنبِّهُ Dependabot على إصدارٍ غيرِ مثبَّت:
+
+| الحزمة | `package-lock.json` | `bun.lock` |
+|---|---|---|
+| grammy | 1.46.0 | 1.45.1 |
+| react | 19.3.0 | 19.2.8 |
+| react-dom | 19.3.0 | 19.2.8 |
+| @types/react | 19.3.0 | 19.2.18 |
+| @types/react-dom | 19.3.0 | 19.2.5 |
+
+  مواءمتُها تمسُّ `bun.lock` أو تتطلّبُ تحريرًا يدويًّا للشجرةِ المتعدّية، فهي قرارٌ لاحق.
+
+الحزمة: `docs/work-packets/wr-none-package-lock-resync-20261226.json`.
+
