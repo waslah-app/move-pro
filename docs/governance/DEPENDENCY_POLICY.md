@@ -95,3 +95,12 @@
 
 الحزمة: `docs/work-packets/wr-none-workflow-permissions-push-header-20261225.json`.
 
+## ١٠. رفعُ hono يدويًا (2026-12-25، HONO-01)
+
+- تنبيه Dependabot #3 (GHSA-fchq-xxfc-3c5m، LOW) على `hono` 4.13.18، والإصلاحُ في 4.13.26 فما فوق. المشروعُ لا يستوردُ `hono/aws-lambda`، وحاجزُ `check-dependency-advisories` لا يلتقطُ إلا moderate فما فوق.
+- التحديثُ الأمنيُّ الآليُّ لا يصلُ لأنّ مُدخَلَ الجذرِ يفشلُ بـ`EPATCHNOTFOUND` منذ 2026-12-05 (§٥، [`DEPENDABOT-NPM-PATCH-20261210.md`](../evidence/toolchain/DEPENDABOT-NPM-PATCH-20261210.md)). مثالٌ سابق: تحديثُ vite في 2026-12-16 (التشغيل `49875311989`). وهو التأجيلُ القائمُ `dependabot-root-npm-epatchnotfound` بموعدِ إعادةِ تقييمٍ 2027-01-12. فشلُ تحديثِ hono في 2026-12-24 و2026-12-25 حالةٌ أخرى من العطلِ نفسِه، لا اكتشافٌ جديد.
+- لذلك رُفعَ `hono` إلى `^4.13.26` يدويًا (يُحَلُّ إلى 4.13.28 في `bun.lock` و`package-lock.json`). الرقعةُ على postgres و`dependabot.yml` لا يتغيّران؛ خياراتُ إصلاحِ الجذرِ قرارُ المالك.
+- ملاحظة: `package-lock.json` على main غيرُ متزامنٍ مع `apps/miniapp/package.json` (`preact-render-to-string` 6.8.4). لم يُصلَح في هذا الطلب.
+
+الحزمة: `docs/work-packets/wr-none-hono-4-13-26-20261225.json`.
+
