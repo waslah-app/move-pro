@@ -5,7 +5,10 @@
   "implementation": [".github/workflows/ci.yml"],
   "state": ["docs/SYSTEM_STATE.md"],
   "roadmap": ["ROADMAP.md"],
-  "affected_docs": ["docs/wasla-pro/14-test-log-core-pin-da9e2c5e.md"],
+  "affected_docs": [
+    "docs/wasla-pro/14-test-log.md",
+    "docs/wasla-pro/14-test-log-core-pin-da9e2c5e.md"
+  ],
   "decision": "التثبيتُ يتبعُ main الحاليَّ في Core؛ سطرُ السندِ يبقى على التزامِ النقلِ لأنّ الملفَّ لم يتغيّر.",
   "tests": [
     "bun scripts/check-core-contract-freshness.ts",
