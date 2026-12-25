@@ -8,7 +8,10 @@
   ],
   "state": ["docs/SYSTEM_STATE.md"],
   "roadmap": ["ROADMAP.md"],
-  "affected_docs": ["docs/adr/0142-dependabot-does-not-maintain-a-bun-lockfile.md"],
+  "affected_docs": [
+    "docs/adr/0142-dependabot-does-not-maintain-a-bun-lockfile.md",
+    "docs/governance/DEPENDENCY_POLICY.md"
+  ],
   "decision": "مراجعةُ 2026-12-25 (SC-01، MEDIUM): خطوةُ bun install --frozen-lockfile كانت تُشغِّلُ سكربتاتِ الحزمِ والرمزُ بصلاحيّةِ كتابةٍ محفوظٌ في .git/config. الصلاحيّاتُ كما هي؛ الرمزُ يُمرَّرُ لخطوةِ الدفعِ وحدَها.",
   "tests": ["bun test tests/unit/dependabot-lockfile-workflow.test.ts"],
   "evidence": [
