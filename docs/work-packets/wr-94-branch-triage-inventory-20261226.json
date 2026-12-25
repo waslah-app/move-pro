@@ -5,25 +5,16 @@
     "docs/roadmap/execution/STATUS.md",
     "docs/decisions/DEC-26-20261212-master-completion-directive.md"
   ],
-  "implementation": [
-    "docs/audits/14-wr-94-branch-triage-inventory-20261226.md"
-  ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
+  "implementation": ["docs/audits/14-wr-94-branch-triage-inventory-20261226.md"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
   "affected_docs": [
     "docs/roadmap/execution/STATUS.md",
     "docs/governance/EXECUTION_STATE_2026-12.md",
     "docs/audits/14-wr-94-branch-triage-inventory-20261226.md"
   ],
   "decision": "الجردُ قبلَ أيِّ وسمٍ أو حذف؛ الحذفُ لا يجري في هذا الطلب. العددُ المقيسُ (82) يحلُّ محلَّ لقطةِ 34 في السرد دونَ تعديلِ نصِّ البندِ الأصليّ.",
-  "tests": [
-    "bun scripts/check-execution-roadmap.ts",
-    "node scripts/check-roadmap.mjs"
-  ],
+  "tests": ["bun scripts/check-execution-roadmap.ts", "node scripts/check-roadmap.mjs"],
   "evidence": [
     {
       "command": "git rev-list --left-right --count + git cherry لكلِّ فرعٍ مقابلَ origin/main 8a676f01، وgh pr list --state all",
