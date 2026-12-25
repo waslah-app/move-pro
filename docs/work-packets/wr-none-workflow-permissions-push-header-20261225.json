@@ -1,0 +1,30 @@
+{
+  "id": "wr-none-workflow-permissions-push-header-20261225",
+  "goal": "WR-NONE: ci.yml يُعلِنُ permissions: contents: read على المستوى الأعلى (108-I2)، ودفعُ القفلِ في dependabot-lockfile.yml يحملُ الرمزَ في ترويسةٍ لا في الرابط (108-I1). CI فقط.",
+  "canonical_source": [".github/workflows/ci.yml", ".github/workflows/dependabot-lockfile.yml"],
+  "implementation": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/dependabot-lockfile.yml",
+    "tests/unit/ci-workflow-permissions.test.ts",
+    "tests/unit/dependabot-lockfile-workflow.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/governance/DEPENDENCY_POLICY.md",
+    "docs/adr/0142-dependabot-does-not-maintain-a-bun-lockfile.md"
+  ],
+  "decision": "مراجعةُ 2026-12-25 الجولة 2 (108-I2 LOW و108-I1 INFO، غيرُ مانعتين). default_workflow_permissions في المستودع read ولا يتغيّر؛ الإعلانُ الصريحُ احتياطٌ لو تغيّر.",
+  "tests": [
+    "bun test tests/unit/ci-workflow-permissions.test.ts tests/unit/dependabot-lockfile-workflow.test.ts"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/ci-workflow-permissions.test.ts tests/unit/dependabot-lockfile-workflow.test.ts",
+      "result": "على سيرَي main: يفشلُ اختبارا الملفّين الحقيقيّين (لا كتلةَ permissions؛ الرمزُ داخلَ رابطِ الدفع). بعد التغيير: 12/12"
+    }
+  ],
+  "not_done": [
+    "دورةُ Dependabot الكاملةُ (الدفعُ بالترويسةِ ثمَّ استدعاءُ CI) غيرُ مقيسة؛ تُقاسُ في أوّلِ دورةٍ قادمة، وهي شرطُ إغلاقِ SC-01"
+  ]
+}

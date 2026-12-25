@@ -41,6 +41,10 @@ function lockfileWorkflowProblems(text: string): string[] {
       !/^\s*(ref|BRANCH):\s*\$\{\{\s*github\.ref_name\s*\}\}\s*$/.test(l)
     )
       problems.push(`github.ref_name expanded inside run: ${l.trim()}`);
+  // 108-I1: the token goes in a one-command header, never inside the push URL.
+  for (const l of lines)
+    if (/x-access-token:\$\{?GH_TOKEN\}?@/.test(l))
+      problems.push(`token inside the push URL: ${l.trim()}`);
   return problems;
 }
 
@@ -55,7 +59,7 @@ const GOOD = `
       - env:
           BRANCH: \${{ github.ref_name }}
         run: |
-          git push "https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" "HEAD:\${BRANCH}"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "HEAD:\${BRANCH}"
 `;
 
 describe("dependabot-lockfile.yml (SC-01)", () => {
@@ -87,6 +91,13 @@ describe("dependabot-lockfile.yml (SC-01)", () => {
   it("github.ref_name expanded directly inside run fails", () => {
     const bad = GOOD.replace(`"HEAD:\${BRANCH}"`, `"HEAD:\${{ github.ref_name }}"`);
     expect(lockfileWorkflowProblems(bad).length).toBe(1);
+  });
+
+  it("the token inside the push URL fails (108-I1)", () => {
+    const bad = `${GOOD}          git push "https://x-access-token:\${GH_TOKEN}@github.com/x.git" "HEAD:\${BRANCH}"\n`;
+    expect(lockfileWorkflowProblems(bad)).toEqual([
+      `token inside the push URL: git push "https://x-access-token:\${GH_TOKEN}@github.com/x.git" "HEAD:\${BRANCH}"`,
+    ]);
   });
 
   it("a commented-out install does not count", () => {

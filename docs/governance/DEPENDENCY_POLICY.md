@@ -88,3 +88,10 @@
 
 يفرضُها `tests/unit/dependabot-lockfile-workflow.test.ts`. الحزمة: `docs/work-packets/wr-none-dependabot-lockfile-ignore-scripts-20261225.json`.
 
+## ٩. صلاحيّةُ `ci.yml` الصريحةُ والرمزُ خارجَ الرابط (2026-12-25، 108-I2 · 108-I1)
+
+- `.github/workflows/ci.yml` يُعلِنُ `permissions: contents: read` على المستوى الأعلى. إعدادُ المستودعِ `default_workflow_permissions` اليومَ `read` ولا يُغيَّر؛ الإعلانُ يمنعُ أن يرثَ السيرُ كتابةً لو تغيّر. يفرضُه `tests/unit/ci-workflow-permissions.test.ts`.
+- دفعُ القفلِ في `dependabot-lockfile.yml` صارَ `git -c http.extraheader="AUTHORIZATION: basic …" push origin "HEAD:${BRANCH}"`، فلا يظهرُ الرمزُ في رابطٍ قد تطبعُه رسالةُ خطأ. يفرضُه `tests/unit/dependabot-lockfile-workflow.test.ts`.
+
+الحزمة: `docs/work-packets/wr-none-workflow-permissions-push-header-20261225.json`.
+
