@@ -7,6 +7,10 @@ name: تشخيصُ زمنِ الشبكةِ إلى القاعدةِ
 on:
   workflow_dispatch:
 
+# أقلُّ صلاحيّةٍ: يقرأ الشيفرةَ فقط (CodeQL actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
 jobs:
   rtt:
     name: موضعُ المُشغِّلِ وزمنُ الوصولِ

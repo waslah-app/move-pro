@@ -57,3 +57,8 @@ CodeQL ليس فحصًا مطلوبًا (Required Check) في الـruleset. إ�
 - **#73 `js/insecure-temporary-file` (جديدٌ على `14f059ef`):** على `evidence-dir.ts:33`، وهو فتحُ الدليلِ للقراءةِ بلا `O_CREAT`، ولا إنشاءَ فيه.
   النموذجُ يعدُّ كلَّ `openSync` بلا وضعٍ مقيَّدٍ إنشاءً؛ وفتحُ الملفِّ (`0o600`) لم يُنبَّه عليه. فيُمرَّرُ `0o700` صريحًا، والنواةُ تتجاهلُه هنا.
   NOT VERIFIED حتّى يعملَ CodeQL على الرأسِ الجديد. لا رفضَ لتنبيه.
+## إصلاحات النتائج
+
+- 2026-12-26 · `actions/missing-workflow-permissions` (#1 و#2): `db-rtt-diagnostic.yml` و`production-readiness.yml` يُعلِنان
+  `permissions: contents: read` على مستوى السير. `tests/unit/workflow-permissions.test.ts` يُسقِطُ أيَّ سيرٍ في
+  `.github/workflows/` بلا صلاحيّاتٍ صريحةٍ (على السيرِ أو على كلِّ وظيفة). يُغلَقُ التنبيهان آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
