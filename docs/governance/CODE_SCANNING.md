@@ -38,3 +38,9 @@ GitHub Security (`/security/code-scanning`) وكل إغلاق لتنبيه يُ�
 وجود سير العمل ليس دليلًا على أن الفحص يعمل. الدليل هو تحليل فعلي ظاهر في
 `GET /repos/waslah-app/move-pro/code-scanning/analyses` لكل لغة أعلاه، على `refs/heads/main` بعد الدمج.
 CodeQL ليس فحصًا مطلوبًا (Required Check) في الـruleset. إضافته إلى الفحوص المطلوبة قرار منفصل.
+
+## إصلاحات النتائج
+
+- 2026-12-26 · `actions/missing-workflow-permissions` (#1 و#2): `db-rtt-diagnostic.yml` و`production-readiness.yml` يُعلِنان
+  `permissions: contents: read` على مستوى السير. `tests/unit/workflow-permissions.test.ts` يُسقِطُ أيَّ سيرٍ في
+  `.github/workflows/` بلا صلاحيّاتٍ صريحةٍ (على السيرِ أو على كلِّ وظيفة). يُغلَقُ التنبيهان آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
