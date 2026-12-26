@@ -398,8 +398,3 @@ image line, مع تحقّقٍ داخليٍّ من أنّ النصَّ تغيّر
 ## 2026-12-17 — صورُ CI من mirror.gcr.io بالبصمة (عطلُ Docker Hub، مؤقّت)
 
 - **العَرَض والقرار والتحقّق:** منذ 2026-12-16 نحو 20:38 UTC تفشلُ «Initialize containers» في كلِّ سحبٍ من Docker Hub (`toomanyrequests: too many failed login attempts`؛ التشغيل 49903585009). وافقَ المالكُ على `mirror.gcr.io` مؤقّتًا بالبصماتِ نفسِها وبلا tag متغيّر؛ بايتاتُ كلِّ manifest متطابقةٌ بين المصدرَين. التفاصيلُ والاستعادةُ (حذفُ البادئة و`.github/ci/compose.f5-06.mirror.yaml`) في `docs/work-packets/ci-mirror-gcr-docker-hub-outage-20261217.json`. حاجزُ `real-redis-runner` يقبلُ `mirror.gcr.io/library/redis` و`mirror.gcr.io/hiett/serverless-redis-http` بعينِهما لا أيَّ سجلٍّ آخر. الحَكَم: CI على الطلب.
-
-## 2026-12-26 — `upstash-shim-token`: المحوّلُ يرفضُ الرمزَ الغائبَ والقصيرَ والمعروف (R5-S1 · `WR-NONE`)
-
-- **الحارسُ الجديد:** `tests/unit/upstash-shim-token.test.ts` — الحكمُ الخالصُ (غائب، فارغ، `shim-token` بأيِّ حالة، 23 حرفًا، مسافةٌ محيطة ⇒ رفض؛ 24 حرفًا فأكثر ⇒ قبول؛ السببُ لا يحملُ القيمة) وإقلاعُ `shim.ts` الفعليُّ بلا رمزٍ وبالقيمةِ القديمةِ وبرمزٍ قصير ⇒ خروج 1 بلا «listening».
-- **النتيجة:** على `shim.ts` من main: 3 فاشل؛ على الفرع: 9/9. وCI يولّدُ `F5_06_SHIM_TOKEN` لوظيفةِ `chaos-multi-instance` (بوابة).
