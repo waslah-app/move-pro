@@ -6,8 +6,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -54,6 +56,12 @@ describe("ensurePrivateDir", () => {
     symlinkSync(join(base, "elsewhere"), join(run, "evidence"));
     expect(() => ensurePrivateDir(join(run, "evidence"), run)).toThrow(/symlink/);
   });
+  test("refuses a regular file as the evidence dir", () => {
+    const run = join(scratch(), "run");
+    mkdirSync(run, { mode: 0o700 });
+    writeFileSync(join(run, "evidence"), "");
+    expect(() => ensurePrivateDir(join(run, "evidence"), run)).toThrow();
+  });
   test("refuses a symlinked run dir", () => {
     const base = scratch();
     mkdirSync(join(base, "real", "evidence"), { recursive: true });
@@ -83,6 +91,18 @@ describe("writePrivateFile", () => {
     symlinkSync(join(d, "target"), join(d, "c.json"));
     expect(() => writePrivateFile(join(d, "c.json"), "x")).toThrow(/symlink/);
     expect(Bun.file(join(d, "target")).size).toBe(4);
+  });
+  test("refuses a dangling symlink and creates no target (O_NOFOLLOW, #72)", () => {
+    const d = scratch();
+    symlinkSync(join(d, "planted"), join(d, "d.json"));
+    expect(() => writePrivateFile(join(d, "d.json"), "x")).toThrow(/symlink/);
+    expect(existsSync(join(d, "planted"))).toBe(false);
+  });
+  test("truncates a longer existing file", () => {
+    const d = scratch();
+    writeFileSync(join(d, "e.json"), "0123456789");
+    writePrivateFile(join(d, "e.json"), "ab");
+    expect(readFileSync(join(d, "e.json"), "utf8")).toBe("ab");
   });
 });
 

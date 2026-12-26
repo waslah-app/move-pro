@@ -49,3 +49,6 @@ CodeQL ليس فحصًا مطلوبًا (Required Check) في الـruleset. إ�
   ولمن نسخها خارجَه: `find "$RUN_DIR" -type f -exec chmod 600 {} +`.
 - الاختبار: `tests/unit/capacity-evidence-dir.test.ts` (8؛ على main فشلَ اختبارُ تحميلِ `lib.ts` بدليلٍ 0755 قائم). واختباراتُ `capacity-run/load` القائمة 141/141.
   يُغلَقُ آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
+- **#72 `js/file-system-race` (جديدٌ على هذا PR):** نسخةُ `7a6bc6d1` فحصت المسارَ بـ`lstatSync` ثمَّ كتبت بالمسار (`writeFileSync`/`chmodSync`) فبقيت نافذةُ سباق.
+  الآن يُفتَحُ المسارُ مرّةً بـ`O_NOFOLLOW` (والدليلُ بـ`O_DIRECTORY`)، ويُفحَصُ ويُضيَّقُ ويُكتَبُ عبرَ الواصفِ نفسِه (`fstatSync`/`fchmodSync`/`writeSync`).
+  اختباراتٌ مضافة: رابطٌ رمزيٌّ معلّقٌ لا يُنشئُ هدفَه، وملفٌّ أطولُ يُقطَع، وملفٌّ عاديٌّ مكانَ الدليلِ يُرفَض — 11/11.
