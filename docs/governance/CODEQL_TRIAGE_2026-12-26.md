@@ -128,3 +128,19 @@
 | [69](https://github.com/waslah-app/move-pro/security/code-scanning/69) | `js/http-to-file-access` | `deploy/capacity-run/monitor/monitor.ts:42` | إيجابي كاذب | `monitor.ts:42` يكتب عيّنات المراقبة إلى ملف الأدلّة. |
 | [70](https://github.com/waslah-app/move-pro/security/code-scanning/70) | `js/http-to-file-access` | `tools/doc-gate/doc-gate.mjs:402` | إيجابي كاذب | الكتابة إلى `GITHUB_STEP_SUMMARY` (ملف ملخّص الخطوة الذي يوفّره المشغّل) لنتيجة التحقّق النصيّة. هذا هو الغرض من الأداة؛ لا مسار يتحكّم به المهاجم ولا تنفيذ للمحتوى. |
 | [71](https://github.com/waslah-app/move-pro/security/code-scanning/71) | `js/http-to-file-access` | `tools/doc-gate/integrity.mjs:694` | إيجابي كاذب | كتابة تقرير التحقّق إلى `GITHUB_STEP_SUMMARY`؛ المحتوى نصّ ملخّص من استجابات GitHub API ولا يُنفَّذ، والمسار يحدّده المشغّل. |
+
+## تحديث بعد التدقيق المستقل للإنذارات واحدًا واحدًا (2026-12-26، main `b6fae100`)
+
+لا يُغلَق ولا يُرفَض أيُّ إنذار بهذا المستند. كلُّ إغلاقٍ يكون بقرارٍ فرديٍّ لكلِّ إنذارٍ بعدَ مراجعةٍ مستقلّة (توجيه المالك 2026-12-26).
+
+- **#5 `py/tarslip`: مُصلَح (fixed)** في 04:03:39Z بتحليل main بعدَ دمج #117. صار عدد المفتوح 70.
+- تصنيفاتٌ صُحِّحت بعدَ قراءة المسار كاملًا:
+
+| الإنذار | التصنيف أعلاه | التصنيف بعدَ التدقيق | السبب |
+|---|---|---|---|
+| #41 `js/regex-injection` | حقيقي | إيجابي كاذب | `doc-gate.yml` يقبل `--pr` فقط إن طابق `pr-([1-9][0-9]*)`، وفي `pull_request` يُؤخذ الرقم من ملف الحدث. |
+| #63 و#64 `js/indirect-command-line-injection` | حقيقي | إيجابي كاذب، مع توصية تحصين | القيم في CI إمّا SHA يولّدها GitHub أو `default_branch` يضبطه المشرف. يُنصح بالانتقال إلى `execFileSync`. |
+| #51 `js/insecure-temporary-file` (telegram mock) | حقيقي | اختبار فقط | يُشغَّل من `svc.sh` وmonitor في تشغيل القياس فقط. |
+| #37 `js/stack-trace-exposure` | إيجابي كاذب | إيجابي كاذب، والسبب مُصحَّح | الـshim منشور فعلًا على CasaOS، والمكشوف رسائل خطأ Redis لعميل موثَّق لا تتبّع مكدّس. ملاحظة: القيمة الافتراضية `SHIM_TOKEN="shim-token"` معروفة. |
+
+- **أعلى الإنذارات الحقيقية خطورةً:** #52 (`local-storage-adapter.ts:42`، متوسطة). يكتب ناتج `pg_dump` غير مشفّر بلا `mode` (0644، والدليل 0755)، وهو مستعمل عبر `BACKUP_LOCAL_DIR`. إصلاحه في طلب منفصل.
