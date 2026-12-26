@@ -14,7 +14,11 @@
   ],
   "state": ["docs/SYSTEM_STATE.md"],
   "roadmap": ["ROADMAP.md"],
-  "affected_docs": ["docs/runtime-prerequisites.md"],
+  "affected_docs": [
+    "docs/runtime-prerequisites.md",
+    "docs/wasla-pro/18-security.md",
+    "docs/wasla-pro/14-test-log.md"
+  ],
   "decision": "لا قيمةَ افتراضيّة: SHIM_TOKEN مطلوبٌ، 24 حرفًا فأكثر، لا قيمةَ معروفة؛ الخروجُ 1 قبلَ فتحِ المنفذِ وقبلَ تحميلِ ioredis. CI يولّدُ رمزًا عشوائيًّا مكتومًا لكلِّ تشغيلٍ (F5_06_SHIM_TOKEN)، والرصّةُ ترفضُ غيابَه، والصندوقُ الرمليُّ يولّدُ رمزًا 0600 مرّةً.",
   "tests": [
     "bun test tests/unit/upstash-shim-token.test.ts",
