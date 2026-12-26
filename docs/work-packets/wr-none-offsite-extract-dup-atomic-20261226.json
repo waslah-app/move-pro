@@ -1,19 +1,10 @@
 {
   "id": "wr-none-offsite-extract-dup-atomic-20261226",
   "goal": "متابعةُ مراجعةِ #117 (117-L1 و117-L2): extract في offsite-tool.py يرفضُ الأسماءَ المكرّرةَ قبلَ أيِّ كتابة، ولا يتركُ ملفّاتٍ جزئيّةً في الهدفِ عندَ أيِّ فشل.",
-  "canonical_source": [
-    "docs/adr/0298-casaos-offsite-backup-hardening.md"
-  ],
-  "implementation": [
-    "deploy/casaos/offsite-tool.py",
-    "tests/unit/offsite-tool-extract.test.ts"
-  ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
+  "canonical_source": ["docs/adr/0298-casaos-offsite-backup-hardening.md"],
+  "implementation": ["deploy/casaos/offsite-tool.py", "tests/unit/offsite-tool-extract.test.ts"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
   "affected_docs": [
     "docs/adr/0298-casaos-offsite-backup-hardening.md",
     "deploy/casaos/OFFSITE-BACKUP.md",
@@ -40,10 +31,6 @@
       "result": "pass=134 fail=0 (CI على fcf9605a: 133/1 في test 12 — الهدفُ غيرُ موجود؛ صُحِّح)"
     }
   ],
-  "constraints": [
-    "لا نشرَ ولا هجرةَ ولا أسرار",
-    "لا تغييرَ لإعداد CodeQL",
-    "لا رفضَ لأيِّ تنبيه"
-  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL", "لا رفضَ لأيِّ تنبيه"],
   "limitations": "الاختبارُ الذاتيُّ على خادمِ CasaOS (offsite-selftest.sh) لم يُشغَّل هنا؛ النقلُ ذرّيٌّ لكلِّ ملفٍّ لا للمجموعة، والتراجعُ يُزيلُ ما نُقِلَ عندَ الفشل."
 }
