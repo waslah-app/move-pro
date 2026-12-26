@@ -28,15 +28,14 @@
 import { randomUUID } from "node:crypto";
 import {
   appendFileSync,
-  closeSync,
   existsSync,
   mkdirSync,
-  openSync,
   readFileSync,
+  readlinkSync,
   renameSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync,
-  writeSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { guardedSync } from "../fallback.ts";
@@ -73,7 +72,7 @@ function sleepSync(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-/** هل العمليّةُ صاحبةُ القفلِ حيّة؟ `kill(pid, 0)` لا يُرسل إشارة؛ EPERM تعني أنّها حيّة. */
+/** هل العمليّةُ صاحبةُ القفلِ حيّة؟ `kill(pid, 0)` لا يُرسل إشارة؛ EPERM تعني أنّها حيّة، وESRCH أنّها ميّتة. */
 function processAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -89,51 +88,77 @@ export function createFileStore(root: string, log?: StorageLog): FileStore {
   /**
    * CodeQL #55 (js/file-system-race): `truncateToLast` كان يفحصُ ثمّ يقرأُ ثمّ يكتب،
    * فسطرٌ تُلحقُه عمليّةٌ أخرى بينَ القراءةِ والكتابةِ يضيع. الإلحاقُ والاقتطاعُ
-   * يأخذانِ الآنَ قفلًا واحدًا: ملفُّ `<path>.lock` يُنشأُ بـ`wx` (O_EXCL) ويحملُ
-   * رقمَ العمليّة. قفلُ عمليّةٍ ميّتةٍ يُزال. ضمنَ العمليّةِ الواحدةِ النداءاتُ
-   * متزامنةٌ فلا تتداخل؛ القفلُ لعمليّاتٍ تتشاركُ `runtimeRoot` على القرصِ نفسِه.
+   * يأخذانِ الآنَ قفلًا واحدًا: رابطٌ رمزيٌّ `<path>.lock` هدفُه `<pid>:<uuid>`؛
+   * إنشاؤه (`symlink`) ذرّيٌّ يفشلُ بـEEXIST، وقراءتُه (`readlink`) ذرّيّة.
+   * قفلُ عمليّةٍ ميّتةٍ يُزالُ تحتَ قفلِ كسرٍ `<path>.lock.break`، وبعدَ التأكّدِ أنّ
+   * الهدفَ لم يتغيّر، فلا يُزالُ قفلٌ جديدٌ لعمليّةٍ حيّة. التحريرُ يُزيلُ القفلَ إن كانَ لنا فقط.
+   * ضمنَ العمليّةِ الواحدةِ النداءاتُ متزامنةٌ فلا تتداخل؛ القفلُ لعمليّاتٍ تتشاركُ `runtimeRoot`.
    */
+  function tryLink(target: string, linkPath: string): boolean {
+    try {
+      symlinkSync(target, linkPath);
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+      throw error;
+    }
+  }
+
+  function holderOf(linkPath: string): string | null {
+    try {
+      return readlinkSync(linkPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+  }
+
+  function holderDead(token: string): boolean {
+    const pid = Number.parseInt(token.split(":")[0] ?? "", 10);
+    return Number.isInteger(pid) && pid > 0 && pid !== process.pid && !processAlive(pid);
+  }
+
+  /** يُزيلُ `linkPath` إن كانَ ما زالَ يحملُ `token`. لا يُستدعى إلّا تحتَ قفلِ الكسر. */
+  function unlinkIfHolder(linkPath: string, token: string): void {
+    if (holderOf(linkPath) !== token) return;
+    try {
+      unlinkSync(linkPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+
   function withLock<T>(full: string, operation: () => T, onTimeout: T): T {
     const lockPath = `${full}.lock`;
+    const breakPath = `${lockPath}.break`;
+    const token = `${process.pid}:${randomUUID()}`;
     const deadline = Date.now() + LOCK_WAIT_MS;
-    let fd: number | null = null;
-    while (fd === null) {
-      try {
-        fd = openSync(lockPath, "wx", 0o600);
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-        let holder = Number.NaN;
-        try {
-          holder = Number.parseInt(readFileSync(lockPath, "utf8"), 10);
-        } catch {
-          // القفلُ أُزيلَ للتوّ أو لم يُكتَب رقمُه بعد: نعيدُ المحاولة.
-        }
-        if (
-          Number.isInteger(holder) &&
-          holder > 0 &&
-          holder !== process.pid &&
-          !processAlive(holder)
-        ) {
+    while (!tryLink(token, lockPath)) {
+      const holder = holderOf(lockPath);
+      if (holder === null) continue;
+      if (holderDead(holder)) {
+        if (tryLink(token, breakPath)) {
           try {
-            unlinkSync(lockPath);
-          } catch {
-            // أزالَه غيرُنا.
+            unlinkIfHolder(lockPath, holder);
+          } finally {
+            unlinkIfHolder(breakPath, token);
           }
           continue;
         }
-        if (Date.now() >= deadline) {
-          log?.("agent_core.storage_lock_timeout", { file: full.slice(base.length + 1) });
-          return onTimeout;
-        }
-        sleepSync(LOCK_POLL_MS);
+        // قفلُ كسرٍ تركَته عمليّةٌ ماتت داخلَه (نافذةٌ ضيّقة): يُزالُ بالشرطِ نفسِه.
+        const breaker = holderOf(breakPath);
+        if (breaker !== null && holderDead(breaker)) unlinkIfHolder(breakPath, breaker);
       }
+      if (Date.now() >= deadline) {
+        log?.("agent_core.storage_lock_timeout", { file: full.slice(base.length + 1) });
+        return onTimeout;
+      }
+      sleepSync(LOCK_POLL_MS);
     }
     try {
-      writeSync(fd, String(process.pid));
       return operation();
     } finally {
-      closeSync(fd);
-      unlinkSync(lockPath);
+      unlinkIfHolder(lockPath, token);
     }
   }
 

@@ -9,7 +9,7 @@
   "state": ["docs/SYSTEM_STATE.md"],
   "roadmap": ["ROADMAP.md"],
   "affected_docs": ["docs/governance/CODE_SCANNING.md"],
-  "decision": "قفلُ ملفٍّ استشاريٌّ <path>.lock بـwx يحملُ رقمَ العمليّة يأخذُه appendLine وtruncateToLast؛ إزالةُ قفلِ عمليّةٍ ميّتة؛ مهلةُ 500ms ثمّ فشلٌ صريحٌ بلا كتابة؛ الاقتطاعُ يكتبُ ملفًّا مؤقّتًا بـwx ثمّ rename.",
+  "decision": "قفلٌ استشاريٌّ هو رابطٌ رمزيٌّ <path>.lock هدفُه <pid>:<uuid> يأخذُه appendLine وtruncateToLast؛ إزالةُ قفلِ عمليّةٍ ميّتةٍ تحتَ قفلِ كسرٍ بعدَ التأكّدِ من الهدف؛ التحريرُ يُزيلُ قفلَنا فقط؛ مهلةُ 500ms ثمّ فشلٌ صريحٌ بلا كتابة؛ الاقتطاعُ يكتبُ ملفًّا مؤقّتًا بـwx ثمّ rename.",
   "tests": [
     "bun test tests/unit/agent-core-storage-race.test.ts",
     "bun test tests/unit/agent-core-memory.test.ts",
@@ -19,21 +19,25 @@
   "evidence": [
     {
       "command": "bun test tests/unit/agent-core-storage-race.test.ts (على main)",
-      "result": "0 pass · 3 fail ×3 (2026-12-26)"
+      "result": "0 pass · 3 fail ×5 (2026-12-27)"
     },
     {
       "command": "bun test tests/unit/agent-core-storage-race.test.ts (بعدَ الإصلاح)",
-      "result": "3 pass · 0 fail ×3 (2026-12-26)"
+      "result": "3 pass · 0 fail ×5، و×5 على نواةٍ واحدة (2026-12-27)"
     },
     {
       "command": "طفرة: truncateToLast بلا قفل",
-      "result": "2 pass · 1 fail ×3 — يفشلُ اختبارُ السباق (2026-12-26)"
+      "result": "يفشلُ اختبارُ السباق 5/5 متعدّدَ الأنوية و3/5 على نواةٍ واحدة (2026-12-27)"
     },
     {
       "command": "bun test tests/unit",
-      "result": "8211 pass · 0 fail (2026-12-26، bun 1.5.0 محلّيًّا)"
+      "result": "8211 pass · 0 fail (2026-12-27، bun 1.5.0 محلّيًّا)"
+    },
+    {
+      "command": "CodeQL على الطلب (النسخةُ الأولى)",
+      "result": "تنبيهٌ جديد #74 js/file-system-race على readFileSync لملفِّ القفل؛ عولجَ بتصميمِ الرابطِ الرمزيّ"
     }
   ],
   "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL", "لا رفضَ لأيِّ تنبيه"],
-  "limitations": "القفلُ استشاريٌّ على قرصٍ محلّيٍّ واحد؛ اختبارُ السباقِ احتماليّ؛ لا يُغلَقُ التنبيهُ إلّا بتحليلِ CodeQL على main بعدَ الدمج؛ CI يستخدمُ bun 1.4.5 والتشغيلُ المحلّيّ 1.5.0."
+  "limitations": "القفلُ استشاريٌّ على قرصٍ محلّيٍّ يدعمُ الروابطَ الرمزيّة؛ اختبارُ السباقِ احتماليّ؛ سباقُ كاسرَينِ على قفلِ كسرٍ ميّتٍ غيرُ مُختبَر؛ لا يُغلَقُ التنبيهُ إلّا بتحليلِ CodeQL على main بعدَ الدمج؛ CI يستخدمُ bun 1.4.5 والتشغيلُ المحلّيّ 1.5.0."
 }

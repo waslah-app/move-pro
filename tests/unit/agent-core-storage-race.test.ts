@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createFileStore } from "../../packages/agent-core/memory/storage.ts";
@@ -55,9 +55,12 @@ describe("FileStore — truncateToLast under concurrent appends (CodeQL #55)", (
       expect(truncations).toBeGreaterThan(0);
 
       const all = entries(root);
+      expect(all.length).toBeGreaterThan(0);
       for (const { w } of writers) {
         const ids = all.filter((e) => e.w === w).map((e) => e.i);
-        expect(ids.length).toBeGreaterThan(0);
+        // A writer that finished early may be truncated away entirely: that is the
+        // intended "keep the last N lines", not a lost update.
+        if (ids.length === 0) continue;
         expect(ids[ids.length - 1]).toBe(COUNT - 1);
         // a suffix with no hole: a lost update is a missing id between first and last.
         expect(ids).toEqual(Array.from({ length: ids.length }, (_, k) => (ids[0] ?? 0) + k));
@@ -77,7 +80,7 @@ describe("FileStore — truncateToLast under concurrent appends (CodeQL #55)", (
     try {
       const store = createFileStore(root, () => undefined);
       expect(store.appendLine(FILE, { i: 0 })).toBe(true);
-      writeFileSync(join(root, `${FILE}.lock`), String(holder.pid));
+      symlinkSync(`${holder.pid}:held`, join(root, `${FILE}.lock`));
 
       expect(store.appendLine(FILE, { i: 1 })).toBe(false);
       expect(store.truncateToLast(FILE, 1)).toBe(0);
@@ -95,11 +98,11 @@ describe("FileStore — truncateToLast under concurrent appends (CodeQL #55)", (
       await dead.exited;
       const store = createFileStore(root, () => undefined);
       expect(store.appendLine(FILE, { i: 0 })).toBe(true);
-      writeFileSync(join(root, `${FILE}.lock`), String(dead.pid));
+      symlinkSync(`${dead.pid}:stale`, join(root, `${FILE}.lock`));
 
       expect(store.appendLine(FILE, { i: 1 })).toBe(true);
       expect(entries(root)).toEqual([{ i: 0 }, { i: 1 }]);
-      expect(existsSync(join(root, `${FILE}.lock`))).toBe(false);
+      expect(() => lstatSync(join(root, `${FILE}.lock`))).toThrow();
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
