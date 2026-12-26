@@ -1,0 +1,36 @@
+{
+  "id": "wr-none-codeql-workflow-permissions-20261226",
+  "goal": "إغلاقُ تنبيهَي CodeQL actions/missing-workflow-permissions (#1 و#2) بإعلانِ أقلِّ صلاحيّةٍ في السيرَين، مع اختبارٍ يمنعُ الارتداد.",
+  "canonical_source": ["docs/governance/CODE_SCANNING.md"],
+  "implementation": [
+    ".github/workflows/db-rtt-diagnostic.yml",
+    ".github/workflows/production-readiness.yml",
+    "tests/unit/workflow-permissions.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/CODE_SCANNING.md"],
+  "decision": "permissions: contents: read على مستوى السير؛ السيران لا يكتبان شيئًا ولا يستعملان أسرارًا.",
+  "tests": [
+    "bun test tests/unit/workflow-permissions.test.ts",
+    "bash scripts/action-pins-check.sh",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/workflow-permissions.test.ts (على main)",
+      "result": "23 pass · 3 fail (2026-12-26)"
+    },
+    {
+      "command": "bun test tests/unit/workflow-permissions.test.ts (بعدَ الإصلاح)",
+      "result": "26 pass · 0 fail (2026-12-26)"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا أسرار",
+    "لا تغييرَ للـruleset ولا لإعداد CodeQL",
+    "لا رفضَ لأيِّ تنبيه"
+  ],
+  "limitations": "لا يُغلَقُ التنبيهان إلّا بتحليلِ CodeQL التالي على main بعدَ الدمج."
+}
