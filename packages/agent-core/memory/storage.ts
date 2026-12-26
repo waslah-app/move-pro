@@ -29,6 +29,7 @@ import { randomUUID } from "node:crypto";
 import {
   appendFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   readlinkSync,
@@ -67,6 +68,16 @@ export function createNullFileStore(): FileStore {
 /** مهلةُ انتظارِ قفلِ ملفّ JSONL (CodeQL #55). تجاوزُها فشلٌ صريحٌ لا كتابةٌ بلا قفل. */
 const LOCK_WAIT_MS = 500;
 const LOCK_POLL_MS = 2;
+/**
+ * عمرُ القفلِ الذي يُكسَرُ بعدَه أيًّا كانَ صاحبُه (123-M1). القسمُ الحرجُ إلحاقُ سطرٍ أو
+ * اقتطاعُ ملفٍّ لا يتجاوزُ بضعَ مئاتٍ من الأسطر (أجزاءٌ من الملّي‌ثانية)، و10s أضعافُه
+ * آلافَ المرّات وعشرونَ ضعفَ مهلةِ الانتظار؛ فلا يُكسَرُ قفلٌ حيٌّ عمليًّا. قفلٌ بقيَ من
+ * إعادةِ تشغيلٍ بالـPID نفسِه، أو PID أُعيدَ استخدامُه، أو ملفٌّ عاديٌّ باسمِ القفل، لا يُوقِفُ
+ * الكتابةَ نهائيًّا: يفشلُ النداءُ صراحةً حتّى يبلغَ القفلُ هذا العمر، ثمّ يُكسَر.
+ */
+const LOCK_STALE_MS = 10_000;
+/** هدفٌ تمييزيٌّ لـ`.lock` ليس رابطًا رمزيًّا (readlink يرمي EINVAL). */
+const NOT_A_LINK = "\u0000not-a-symlink";
 
 function sleepSync(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -90,8 +101,8 @@ export function createFileStore(root: string, log?: StorageLog): FileStore {
    * فسطرٌ تُلحقُه عمليّةٌ أخرى بينَ القراءةِ والكتابةِ يضيع. الإلحاقُ والاقتطاعُ
    * يأخذانِ الآنَ قفلًا واحدًا: رابطٌ رمزيٌّ `<path>.lock` هدفُه `<pid>:<uuid>`؛
    * إنشاؤه (`symlink`) ذرّيٌّ يفشلُ بـEEXIST، وقراءتُه (`readlink`) ذرّيّة.
-   * قفلُ عمليّةٍ ميّتةٍ يُزالُ تحتَ قفلِ كسرٍ `<path>.lock.break`، وبعدَ التأكّدِ أنّ
-   * الهدفَ لم يتغيّر، فلا يُزالُ قفلٌ جديدٌ لعمليّةٍ حيّة. التحريرُ يُزيلُ القفلَ إن كانَ لنا فقط.
+   * القفلُ المتقادمُ (عمرُه > LOCK_STALE_MS، أو صاحبُه ميّت، أو ليس رابطًا) يُكسَرُ تحتَ قفلِ كسرٍ
+   * `<path>.lock.break` إن لم يتغيّر، فلا يُزالُ قفلٌ جديدٌ لعمليّةٍ حيّة. التحريرُ يُزيلُ قفلَنا فقط.
    * ضمنَ العمليّةِ الواحدةِ النداءاتُ متزامنةٌ فلا تتداخل؛ القفلُ لعمليّاتٍ تتشاركُ `runtimeRoot`.
    */
   function tryLink(target: string, linkPath: string): boolean {
@@ -108,17 +119,58 @@ export function createFileStore(root: string, log?: StorageLog): FileStore {
     try {
       return readlinkSync(linkPath);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT") return null;
+      if (code === "EINVAL") return NOT_A_LINK;
       throw error;
     }
   }
 
   function holderDead(token: string): boolean {
+    if (token === NOT_A_LINK) return false;
     const pid = Number.parseInt(token.split(":")[0] ?? "", 10);
     return Number.isInteger(pid) && pid > 0 && pid !== process.pid && !processAlive(pid);
   }
 
-  /** يُزيلُ `linkPath` إن كانَ ما زالَ يحملُ `token`. لا يُستدعى إلّا تحتَ قفلِ الكسر. */
+  type LockSnapshot = { ino: number; mtimeMs: number; target: string };
+
+  /** لقطةُ القفل: الهويّةُ (ino) والعمرُ (mtime للرابطِ نفسِه بـlstat) والهدف. */
+  function snapshotOf(linkPath: string): LockSnapshot | null {
+    let stats: ReturnType<typeof lstatSync>;
+    try {
+      stats = lstatSync(linkPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+    const target = stats.isSymbolicLink() ? holderOf(linkPath) : NOT_A_LINK;
+    if (target === null) return null;
+    return { ino: Number(stats.ino), mtimeMs: Number(stats.mtimeMs), target };
+  }
+
+  function isStale(lock: LockSnapshot): boolean {
+    return Date.now() - lock.mtimeMs > LOCK_STALE_MS || holderDead(lock.target);
+  }
+
+  /** يُزيلُ `linkPath` إن طابقَ اللقطةَ (ino وmtime والهدف)، فلا يُزالُ قفلٌ أُنشئَ بعدَها. */
+  function unlinkIfUnchanged(linkPath: string, seen: LockSnapshot): void {
+    const now = snapshotOf(linkPath);
+    if (
+      now === null ||
+      now.ino !== seen.ino ||
+      now.mtimeMs !== seen.mtimeMs ||
+      now.target !== seen.target
+    ) {
+      return;
+    }
+    try {
+      unlinkSync(linkPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+
+  /** يُزيلُ `linkPath` إن كانَ ما زالَ يحملُ `token` (تحريرُ قفلِنا وحدَه). */
   function unlinkIfHolder(linkPath: string, token: string): void {
     if (holderOf(linkPath) !== token) return;
     try {
@@ -128,30 +180,43 @@ export function createFileStore(root: string, log?: StorageLog): FileStore {
     }
   }
 
+  /**
+   * كسرُ قفلٍ متقادمٍ يجري تحتَ قفلِ الكسر `<path>.lock.break`، ولا يُزيلُ إلّا ما طابقَ
+   * لقطتَه. قفلُ الكسرِ نفسُه يُكسَرُ بالمعيارِ نفسِه (عمرٌ > LOCK_STALE_MS أو صاحبٌ ميّت).
+   *
+   * 123-L1 — النافذةُ المتبقّية: كاسرانِ يريانِ قفلَ كسرٍ متقادمًا في اللحظةِ نفسِها؛ يُزيلُه
+   * أحدُهما ويأخذُ قفلَ كسرٍ جديدًا، والآخرُ بينَ فحصِه وunlink قد يُزيلُ الجديد، فيدخلُ
+   * الاثنانِ قسمَ الكسر. داخلَه لا يُزالُ `.lock` إلّا إن طابقَ لقطةً متقادمة، فالضررُ يحتاجُ
+   * فوقَ ذلك أن يُستبدَلَ `.lock` بقفلٍ حيٍّ بينَ فحصِ أحدِهما وunlink. فالنافذةُ لا تنشأُ إلّا
+   * بعدَ عطلٍ سابقٍ (كاسرٌ ماتَ أو توقّفَ 10s داخلَ قسمٍ يستغرقُ أجزاءً من الملّي‌ثانية)
+   * ثمّ تزامنِ ثلاثِ عمليّاتٍ داخلَ نافذةِ استدعاءَينِ للنظام. هذا تضييقٌ لا إثباتُ استحالة؛
+   * الاختبار «stale lock and dead break lock» يدعمُه ولا يُثبتُه.
+   */
   function withLock<T>(full: string, operation: () => T, onTimeout: T): T {
     const lockPath = `${full}.lock`;
     const breakPath = `${lockPath}.break`;
     const token = `${process.pid}:${randomUUID()}`;
     const deadline = Date.now() + LOCK_WAIT_MS;
-    while (!tryLink(token, lockPath)) {
-      const holder = holderOf(lockPath);
-      if (holder === null) continue;
-      if (holderDead(holder)) {
+    for (;;) {
+      if (tryLink(token, lockPath)) break;
+      // المهلةُ في رأسِ الحلقة، فلا يتجاوزُها أيُّ فرعٍ يعيدُ المحاولة (123-I1).
+      if (Date.now() >= deadline) {
+        log?.("agent_core.storage_lock_timeout", { file: full.slice(base.length + 1) });
+        return onTimeout;
+      }
+      const held = snapshotOf(lockPath);
+      if (held === null) continue;
+      if (isStale(held)) {
         if (tryLink(token, breakPath)) {
           try {
-            unlinkIfHolder(lockPath, holder);
+            unlinkIfUnchanged(lockPath, held);
           } finally {
             unlinkIfHolder(breakPath, token);
           }
           continue;
         }
-        // قفلُ كسرٍ تركَته عمليّةٌ ماتت داخلَه (نافذةٌ ضيّقة): يُزالُ بالشرطِ نفسِه.
-        const breaker = holderOf(breakPath);
-        if (breaker !== null && holderDead(breaker)) unlinkIfHolder(breakPath, breaker);
-      }
-      if (Date.now() >= deadline) {
-        log?.("agent_core.storage_lock_timeout", { file: full.slice(base.length + 1) });
-        return onTimeout;
+        const breaker = snapshotOf(breakPath);
+        if (breaker !== null && isStale(breaker)) unlinkIfUnchanged(breakPath, breaker);
       }
       sleepSync(LOCK_POLL_MS);
     }
