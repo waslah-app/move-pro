@@ -12,14 +12,15 @@
  * 4) التزامن الفعلي = عدد السيناريوهات الجارية في اللحظة (كلٌّ يملك زبونًا مستقلًا)، ويُسجَّل كل 10ث
  *    مع عدد طلبات HTTP قيد التنفيذ ومعدل الطلبات.
  */
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import postgres from "postgres";
 import { type DriverOnboardingRecord, onboardDriverViaApp } from "./driver-onboarding.ts";
+import { ensurePrivateDir, writePrivateFile } from "./evidence-dir.ts";
 
 // ───────── إعداد ─────────
 const RUN_DIR = process.env.RUN_DIR ?? "/tmp/cap-run";
 const EV = `${RUN_DIR}/evidence`;
-mkdirSync(EV, { recursive: true });
+ensurePrivateDir(EV, RUN_DIR);
 const BASE = process.env.GATEWAY_URL ?? "http://127.0.0.1:54300";
 const MOCK = process.env.MOCK_TELEGRAM_URL ?? "http://127.0.0.1:58090";
 const SECRET = process.env.TELEGRAM_WEBHOOK_SECRET!;
@@ -1390,7 +1391,7 @@ async function slot(id: number) {
 }
 async function main() {
   buildWorld();
-  writeFileSync(
+  writePrivateFile(
     `${EV}/load-config.${GEN_ID}.json`,
     JSON.stringify(
       {
@@ -1460,7 +1461,7 @@ async function main() {
   const drainEnd = Date.now() + 240_000;
   while (running.size && Date.now() < drainEnd) await sleep(1000);
   const final = snapshot();
-  writeFileSync(
+  writePrivateFile(
     `${EV}/generator-summary.${GEN_ID}.json`,
     JSON.stringify(
       { ...final, outages_detail: outages, ended_with_running: running.size },
@@ -1474,7 +1475,7 @@ async function main() {
 }
 process.on("SIGTERM", () => {
   try {
-    writeFileSync(
+    writePrivateFile(
       `${EV}/generator-summary.${GEN_ID}.json`,
       JSON.stringify({ ...snapshot(), outages_detail: outages, terminated: true }, null, 2),
     );

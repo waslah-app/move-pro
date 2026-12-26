@@ -16,14 +16,16 @@
  */
 
 import { createHmac } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import postgres from "postgres";
 import { startLoopProbe } from "../../../packages/infrastructure/observability/loop-probe.ts";
+import { ensurePrivateDir } from "./evidence-dir.ts";
 import { fetchGate, type SlotInfo } from "./fetch-gate.ts";
 
 export const RUN_DIR = process.env.RUN_DIR ?? "/tmp/cap-run";
 export const EV = `${RUN_DIR}/evidence`;
-mkdirSync(EV, { recursive: true });
+// CodeQL #45–#50: RUN_DIR وEV أدلّةٌ نملكُها بـ0700، لا دليلٌ مشتركٌ في /tmp.
+ensurePrivateDir(EV, RUN_DIR);
 /**
  * عنوانُ البوّابةِ — يُحلُّ **وقتَ النداءِ** لا وقتَ تحميلِ الوحدةِ (كما RUN_DIR): الوحدةُ
  * قد تُحمَّلُ في اختباراتٍ كثيرةٍ ببيئاتٍ متغايرةٍ ثمَّ يُبدَّلُ GATEWAY_URL، فلا يُقفَلَ

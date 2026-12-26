@@ -17,7 +17,8 @@
  * التشغيل: RUN_DIR=… DATABASE_URL=… bun run deploy/capacity-run/load/multi-city-report.ts
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { writePrivateFile } from "./evidence-dir.ts";
 import { EV, sql } from "./lib.ts";
 
 interface Outcome {
@@ -158,7 +159,7 @@ async function main() {
     isolation: iso,
     isolationVerdict: isolationClean ? "CLEAN" : "BREACH",
   };
-  writeFileSync(`${EV}/multi-city-report.json`, JSON.stringify(report, null, 2));
+  writePrivateFile(`${EV}/multi-city-report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   await sql.end({ timeout: 5 });
   process.exit(isolationClean ? 0 : 1);
