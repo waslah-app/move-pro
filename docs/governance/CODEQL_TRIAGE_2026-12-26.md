@@ -142,5 +142,23 @@
 | #63 و#64 `js/indirect-command-line-injection` | حقيقي | إيجابي كاذب، مع توصية تحصين | القيم في CI إمّا SHA يولّدها GitHub أو `default_branch` يضبطه المشرف. يُنصح بالانتقال إلى `execFileSync`. |
 | #51 `js/insecure-temporary-file` (telegram mock) | حقيقي | اختبار فقط | يُشغَّل من `svc.sh` وmonitor في تشغيل القياس فقط. |
 | #37 `js/stack-trace-exposure` | إيجابي كاذب | إيجابي كاذب، والسبب مُصحَّح | الـshim منشور فعلًا على CasaOS، والمكشوف رسائل خطأ Redis لعميل موثَّق لا تتبّع مكدّس. ملاحظة: القيمة الافتراضية `SHIM_TOKEN="shim-token"` معروفة. |
+| #55 `js/file-system-race` (`agent-core/memory/storage.ts`) | إيجابي كاذب | **حقيقي (منخفض)** | `truncateToLast` يفحص ثم يقرأ ثم يكتب، فالسطر الذي تُلحقه عملية أخرى بين القراءة والكتابة يضيع. يصلحه [#123](https://github.com/waslah-app/move-pro/pull/123). |
 
 - **أعلى الإنذارات الحقيقية خطورةً:** #52 (`local-storage-adapter.ts:42`، متوسطة). يكتب ناتج `pg_dump` غير مشفّر بلا `mode` (0644، والدليل 0755)، وهو مستعمل عبر `BACKUP_LOCAL_DIR`. إصلاحه في طلب منفصل.
+
+### الطلبات المرتبطة والعدد الحي (2026-12-27، main `f7ad6248ba4fd254ad4259ff77c85f4948e646fd`)
+
+- **المصدر:** `GET /repos/waslah-app/move-pro/code-scanning/alerts?state=open`، مقروء 2026-12-27: **68 إنذارًا مفتوحًا**.
+- **الإنذارات المُصلَحة (fixed):** #1 و#2 و#5.
+  - #1 و#2 أُصلحا بتحليل main بعد دمج [#116](https://github.com/waslah-app/move-pro/pull/116).
+  - #5 أُصلح بعد دمج #117.
+
+| الإنذار | الطلب | الحالة |
+|---|---|---|
+| #1 و#2 `actions/missing-workflow-permissions` | [#116](https://github.com/waslah-app/move-pro/pull/116) | مدموج، والإنذاران `fixed` |
+| #37 `js/stack-trace-exposure` (القيمة الافتراضية `SHIM_TOKEN`) | [#120](https://github.com/waslah-app/move-pro/pull/120) | مفتوح |
+| #45 إلى #50 `js/insecure-temporary-file` (أداة الحمل) | [#121](https://github.com/waslah-app/move-pro/pull/121) | مفتوح |
+| #52 `js/insecure-temporary-file` (`local-storage-adapter.ts`) | [#119](https://github.com/waslah-app/move-pro/pull/119) | مفتوح |
+| #55 `js/file-system-race` (`agent-core/memory/storage.ts`) | [#123](https://github.com/waslah-app/move-pro/pull/123) | مفتوح |
+
+- **قيد الإغلاق:** لا يُعدّ أي إنذار مغلقًا قبل أن يعيده تحليل main بعد الدمج بحالة `fixed`. لم يُرفض أي إنذار.
