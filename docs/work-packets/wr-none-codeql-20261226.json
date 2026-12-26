@@ -1,0 +1,27 @@
+{
+  "id": "wr-none-codeql-20261226",
+  "goal": "إضافةُ فحصِ CodeQL إلى Move Pro (توجيهُ المالك 2026-12-26 البند الرابع) بأقلِّ صلاحيّةٍ وأفعالٍ مثبّتةٍ بـSHA كامل.",
+  "canonical_source": ["docs/governance/CODE_SCANNING.md"],
+  "implementation": [".github/workflows/codeql.yml"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/CODE_SCANNING.md"],
+  "decision": "CodeQL لكلِّ لغةٍ يدعمُها ويذكرُها GitHub للمستودع (actions، javascript-typescript، python) بلا بناء؛ لا تصفيةَ نتائج؛ ليسَ فحصًا مطلوبًا في الـruleset.",
+  "tests": [
+    "bash scripts/action-pins-check.sh",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "gh api repos/waslah-app/move-pro/code-scanning/default-setup",
+      "result": "state=not-configured (2026-12-26)"
+    },
+    {
+      "command": "gh api repos/waslah-app/move-pro/code-scanning/analyses",
+      "result": "404 no analysis found (2026-12-26)"
+    }
+  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ للـruleset"],
+  "limitations": "لا يُثبتُ أنّ الفحصَ يعملُ حتّى تظهرَ تحليلاتٌ على main بعدَ الدمج."
+}
