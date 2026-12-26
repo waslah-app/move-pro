@@ -145,6 +145,8 @@ bun scripts/race-support-ticket.ts [جولات] [تزامن]
 ولا يمسُّ `bun.lock` الرئيسيّ. تستعملُه وظيفةُ CI `chaos-multi-instance` وحدَها عبرَ `docker-compose.f5-06.yml`، فتُشيرُ البوابةُ إليه
 بـ`UPSTASH_REDIS_REST_URL` ويمرّرُ الأوامرَ إلى Redis حقيقيّ. ترقيةُ صورتِه يحكمُ عليها نجاحُ تلكَ الوظيفة.
 
+المحوّلُ لا رمزَ افتراضيًّا له (R5-S1، 2026-12-26): `SHIM_TOKEN` مطلوبٌ، 24 حرفًا فأكثر، وليسَ قيمةً معروفة (`docker/upstash-rest-shim/token.ts`)؛ وإلّا خرجَ 1 قبلَ فتحِ المنفذ. رصّةُ `docker-compose.f5-06.yml` تقرأُه من `F5_06_SHIM_TOKEN` (مثلًا `export F5_06_SHIM_TOKEN=$(openssl rand -hex 24)`).
+
 ---
 
 ## 4) ثغرات مفتوحة برسم المالك

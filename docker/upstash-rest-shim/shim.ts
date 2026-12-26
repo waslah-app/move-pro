@@ -19,11 +19,21 @@
  */
 
 import { serve } from "bun";
-import Redis from "ioredis";
+import { checkShimToken } from "./token.ts";
 
 const REDIS_URL = process.env.REDIS_URL ?? "redis://redis:6379";
 const PORT = Number(process.env.PORT ?? 8081);
-const SHIM_TOKEN = process.env.SHIM_TOKEN ?? "shim-token";
+// R5-S1: لا رمزَ افتراضيّ. الغيابُ والقصرُ والقيمةُ المعروفةُ ⇐ خروجٌ قبلَ فتحِ المنفذِ وقبلَ Redis.
+const tokenVerdict = checkShimToken(process.env.SHIM_TOKEN);
+if (!tokenVerdict.ok) {
+  console.error(`[upstash-shim] refusing to start: ${tokenVerdict.reason}`);
+  process.exit(1);
+}
+const SHIM_TOKEN = tokenVerdict.token;
+
+// يُحمَّلُ ioredis بعدَ حكمِ الرمزِ لا قبلَه: الرفضُ لا يتوقّفُ على تثبيتِ تبعيّاتِ المحوّل،
+// فيُختبَرُ من جذرِ المستودعِ (tests/unit/upstash-shim-token.test.ts).
+const { default: Redis } = await import("ioredis");
 
 /** عميلٌ واحدٌ مشتركٌ — الاتصالُ يُعادُ تلقائيًّا بواسطةِ ioredis. */
 const redis = new Redis(REDIS_URL, {

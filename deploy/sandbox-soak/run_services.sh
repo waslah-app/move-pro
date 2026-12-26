@@ -8,12 +8,16 @@ ROOT=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$ROOT/../.." && pwd)
 PG_BIN=${PG_BIN:-/usr/lib/postgresql/18/bin}; PG_DATA=${SANDBOX_PG_DIR:-$HOME/sandbox/pg/data}
 export PATH=$HOME/.bun/bin:$PG_BIN:$PATH
 mkdir -p "$ROOT/logs"
+# R5-S1: المحوّلُ لا رمزَ افتراضيًّا له. رمزٌ عشوائيٌّ يُنشأُ مرّةً (0600) ويقرؤه الشِّمُ والبوّابةُ معًا.
+TOKEN_FILE="$ROOT/logs/.shim-token"
+[ -s "$TOKEN_FILE" ] || (umask 077 && openssl rand -hex 24 >"$TOKEN_FILE")
+export SANDBOX_SHIM_TOKEN; SANDBOX_SHIM_TOKEN=$(cat "$TOKEN_FILE")
 start_infra() {
   pg_isready -h 127.0.0.1 -q || pg_ctl -D "$PG_DATA" -l "$ROOT/logs/pg.log" \
     -o "-p 5432 -k /tmp -c max_connections=300 -c shared_buffers=512MB" start >/dev/null
   redis-cli ping >/dev/null 2>&1 || redis-server --port 6379 --daemonize yes --logfile "$ROOT/logs/redis.log"
   if ! curl -s -o /dev/null http://127.0.0.1:8081; then
-    (cd "$REPO/docker/upstash-rest-shim" && REDIS_URL=redis://127.0.0.1:6379 PORT=8081 SHIM_TOKEN=shim-token \
+    (cd "$REPO/docker/upstash-rest-shim" && REDIS_URL=redis://127.0.0.1:6379 PORT=8081 SHIM_TOKEN="$SANDBOX_SHIM_TOKEN" \
       setsid nohup bun run shim.ts >>"$ROOT/logs/shim.log" 2>&1 </dev/null &)
   fi
 }
