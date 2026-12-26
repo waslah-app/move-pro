@@ -9,7 +9,17 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { err, ok, type Result } from "../../shared/result/index.ts";
 import {
@@ -43,6 +53,14 @@ async function ensurePrivateDir(directory: string): Promise<void> {
   const info = await lstat(directory);
   if (info.isSymbolicLink() || !info.isDirectory()) {
     throw new Error("مجلد النسخ ليس دليلاً حقيقياً (رابط رمزي أو ملف)");
+  }
+  // 119-L1: mkdir لا يغيّرُ صلاحيّاتِ دليلٍ موجود. دليلٌ نملكُه وفيه بتُّ مجموعةٍ أو آخرين ⇒ chmod 0700؛
+  // دليلٌ لا نملكُه ⇒ رفضٌ (لا نُصلِحُ صلاحيّاتِ غيرِنا ولا نكتبُ فيه).
+  if ((info.mode & 0o077) !== 0) {
+    if (typeof process.getuid === "function" && info.uid !== process.getuid()) {
+      throw new Error("مجلد النسخ مشترك ولا يملكه هذا المستخدم");
+    }
+    await chmod(directory, 0o700);
   }
 }
 

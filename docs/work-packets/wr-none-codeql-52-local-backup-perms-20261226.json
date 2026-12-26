@@ -21,10 +21,10 @@
       "result": "1 pass · 4 fail (2026-12-26)"
     },
     {
-      "command": "bun test tests/unit/local-backup-storage-perms.test.ts (بعدَ الإصلاح)",
-      "result": "5 pass · 0 fail (2026-12-26)"
+      "command": "bun test tests/unit/local-backup-storage-perms.test.ts (بعدَ الإصلاح و119-L1)",
+      "result": "6 pass · 0 fail (2026-12-26)"
     }
   ],
   "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL", "لا رفضَ لأيِّ تنبيه"],
-  "limitations": "tests/integration/backup-restore-verification.test.ts لم يُشغَّل محلّيًّا (PostGIS غيرُ متاح)؛ يعملُ في CI. التنبيهُ يُغلَقُ آليًّا بعدَ تحليلِ main فقط."
+  "limitations": "tests/integration/backup-restore-verification.test.ts لم يُشغَّل محلّيًّا (PostGIS غيرُ متاح)؛ يعملُ في CI. التنبيهُ يُغلَقُ آليًّا بعدَ تحليلِ main فقط. فرعُ رفضِ دليلٍ لا نملكُه لم يُختبَر (يحتاجُ مستخدماً آخر)."
 }

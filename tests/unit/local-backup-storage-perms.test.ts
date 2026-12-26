@@ -8,6 +8,7 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 import {
+  chmodSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -41,6 +42,17 @@ describe("local backup storage — permissions (CodeQL #52)", () => {
     expect(statSync(dir).mode & 0o777).toBe(0o700);
     expect(statSync(join(dir, "a.dump")).mode & 0o777).toBe(0o600);
     expect(readdirSync(dir)).toEqual(["a.dump"]);
+  });
+
+  test("119-L1: an existing 0755 directory is tightened to 0700 before writing", async () => {
+    const dir = join(root(), "old");
+    mkdirSync(dir, { mode: 0o755 });
+    chmodSync(dir, 0o755);
+    expect((await createLocalBackupStorage({ directory: dir }).upload("a.dump", bytes)).ok).toBe(
+      true,
+    );
+    expect(statSync(dir).mode & 0o777).toBe(0o700);
+    expect(statSync(join(dir, "a.dump")).mode & 0o777).toBe(0o600);
   });
 
   test("re-upload of the same name replaces the content (no wx failure)", async () => {
