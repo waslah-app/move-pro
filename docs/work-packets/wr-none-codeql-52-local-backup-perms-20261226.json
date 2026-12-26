@@ -1,22 +1,14 @@
 {
   "id": "wr-none-codeql-52-local-backup-perms-20261226",
   "goal": "إصلاحُ تنبيه CodeQL js/insecure-temporary-file #52: محوّلُ التخزينِ المحلّيِّ للنسخ يكتبُ الدليلَ والملفَّ بصلاحيّاتٍ خاصّةٍ ولا يتبعُ روابطَ رمزيّة.",
-  "canonical_source": [
-    "docs/governance/CODE_SCANNING.md"
-  ],
+  "canonical_source": ["docs/governance/CODE_SCANNING.md"],
   "implementation": [
     "packages/infrastructure/backup/local-storage-adapter.ts",
     "tests/unit/local-backup-storage-perms.test.ts"
   ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
-  "affected_docs": [
-    "docs/governance/CODE_SCANNING.md"
-  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/CODE_SCANNING.md"],
   "decision": "mkdir 0700 + lstat (لا رابطَ ولا ملفّ)؛ كتابةٌ إلى .<name>.<uuid>.partial بـwx و0600 ثمّ rename؛ حذفُ الجزئيِّ عندَ الفشل؛ استبعادُه من list.",
   "tests": [
     "bun test tests/unit/local-backup-storage-perms.test.ts",
@@ -33,10 +25,6 @@
       "result": "5 pass · 0 fail (2026-12-26)"
     }
   ],
-  "constraints": [
-    "لا نشرَ ولا هجرةَ ولا أسرار",
-    "لا تغييرَ لإعداد CodeQL",
-    "لا رفضَ لأيِّ تنبيه"
-  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL", "لا رفضَ لأيِّ تنبيه"],
   "limitations": "tests/integration/backup-restore-verification.test.ts لم يُشغَّل محلّيًّا (PostGIS غيرُ متاح)؛ يعملُ في CI. التنبيهُ يُغلَقُ آليًّا بعدَ تحليلِ main فقط."
 }
