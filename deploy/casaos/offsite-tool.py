@@ -7,7 +7,7 @@ offsite-backup.sh وoffsite-setup.sh وoffsite-restore-drill.sh وstorage-restor
 الأوامر (رمزُ الخروج 0 = سليم، 1 = مرفوض، 2 = استعمالٌ خاطئ). لا يطبعُ أيَّ قيمةٍ سرّيّة:
   check-tar ARCHIVE TS            أرشيفُ النسخةِ المفكوك: قائمةُ أسماءٍ مسموحةٌ حصراً، ملفّاتٌ عاديّةٌ فقط،
                                   لا روابطَ ولا مسارات ../ ولا تكرار ولا ملفّاتٍ زائدة، والمخزنُ كلُّه أو لا شيء.
-  extract ARCHIVE DIR             فكٌّ بعدَ check-tar، بمرشّحِ tarfile 'data'.
+  extract ARCHIVE DIR             فكٌّ بعدَ check-tar: يُعيدُ فحصَ كلِّ عضوٍ (كلُّه أو لا شيء)، ثمّ مرشّحُ tarfile 'data'.
   check-inner DIR TS              MANIFEST.sha256 يذكرُ كلَّ ملفٍّ مفكوكٍ ولا غيرَه.
   check-storage-tar TAR           أرشيفُ بايتاتِ المخزن: ملفّاتٌ ومجلّداتٌ تحتَ ./ فقط.
   check-config TGZ                أرشيفُ الإعداد: المسموحُ حصراً، والأساسيُّ موجود.
@@ -97,10 +97,37 @@ def check_tar(path, ts):
     print("tar-ok members=%d storage=%s" % (len(seen), "yes" if all(group) else "absent"))
 
 
+def _extractable(m):
+    """عضوٌ يُفكُّ: اسمٌ مسطّحٌ آمنٌ، ملفٌّ عاديٌّ، بلا بتّاتٍ خاصّة — شروطُ check-tar نفسُها."""
+    return _safe_name(m.name) and "/" not in m.name and m.isreg() and not (m.mode & 0o7000)
+
+
 def extract(path, dest):
+    """فكٌّ دفاعيٌّ: كلُّ عضوٍ يُفحَصُ هنا أيضاً (لا يُعوَّلُ على check-tar وحدَه)، ثمّ مرشّحُ 'data'.
+
+    أيُّ عضوٍ مرفوضٍ ⇒ لا يُكتَبُ شيءٌ (CodeQL py/tarslip).
+    """
     with tarfile.open(path, "r:") as t:
-        kw = {"filter": "data"} if hasattr(tarfile, "data_filter") else {}
-        t.extractall(dest, **kw)
+        members = t.getmembers()
+        for m in members:
+            if not _extractable(m):
+                die("extract-reject member_not_allowed")
+        if hasattr(tarfile, "data_filter"):
+            t.extractall(dest, members=members, filter="data")
+            return
+        root = os.path.realpath(dest)
+        for m in members:
+            out = os.path.join(root, m.name)
+            if os.path.dirname(os.path.realpath(out)) != root:
+                die("extract-reject path_not_allowed")
+            src = t.extractfile(m)
+            fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            with os.fdopen(fd, "wb") as fh, src:
+                while True:
+                    chunk = src.read(1 << 20)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
 
 
 def check_inner(d, ts):
