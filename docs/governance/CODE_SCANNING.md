@@ -27,6 +27,12 @@ GitHub Security (`/security/code-scanning`) وكل إغلاق لتنبيه يُ�
   و`github/codeql-action/{init,analyze}@536ab0cf61cdc964bbc218ac93b5274e7c297b2c` (v4.39.7).
 - `persist-credentials: false` في الاستنساخ.
 
+## إصلاح py/tarslip (2026-12-26)
+
+- التنبيه #5 في `deploy/casaos/offsite-tool.py` (`extract`): يُفحَصُ كلُّ عضوٍ داخلَ `extract` بشروطِ `check-tar` قبلَ أيِّ كتابة،
+  ثمّ `extractall(members=…, filter="data")`، وبلا `tarfile.data_filter` كتابةٌ يدويّةٌ بـ`O_EXCL|O_NOFOLLOW`.
+  الاختبار: `tests/unit/offsite-tool-extract.test.ts` (18؛ على main 1 ناجح و17 فاشل). يُغلَقُ آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
+
 ## ما لا يثبته وجود هذا الملف
 
 وجود سير العمل ليس دليلًا على أن الفحص يعمل. الدليل هو تحليل فعلي ظاهر في
