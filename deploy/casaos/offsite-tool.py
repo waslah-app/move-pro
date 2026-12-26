@@ -123,6 +123,13 @@ def extract(path, dest):
             if m.name in seen:
                 die("extract-reject duplicate_member")
             seen.add(m.name)
+        # كالسلوكِ السابق (extractall): هدفٌ غيرُ موجودٍ يُنشأ (offsite-restore-drill.sh يمرّرُ مساراً جديداً).
+        # موجودٌ وليس دليلاً ⇒ رفض.
+        if not os.path.lexists(dest):
+            try:
+                os.makedirs(dest, mode=0o700)
+            except OSError as e:
+                die("extract-reject dest_create (%s)" % type(e).__name__)
         root = os.path.realpath(dest)
         if not os.path.isdir(root):
             die("extract-reject dest_not_dir")

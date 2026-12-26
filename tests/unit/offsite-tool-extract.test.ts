@@ -91,6 +91,23 @@ for (const noFilter of [false, true]) {
       expect(readFileSync(join(dest, `waslah-${TS}.dump`), "utf8")).toBe(`waslah-${TS}.dump`);
     });
 
+    test("هدفٌ غيرُ موجودٍ يُنشأُ ثمّ يُفكُّ فيه (كالسلوكِ السابق؛ offsite-restore-drill.sh وtest 12)", () => {
+      const dest = join(dir, `new-${tag}`, "x");
+      mkdirSync(join(dir, `new-${tag}`));
+      const r = extract("good.tar", dest, noFilter);
+      expect(r).toEqual({ rc: 0, err: "" });
+      expect(readdirSync(dest).sort()).toEqual([...PRE].sort());
+    });
+
+    test("هدفٌ موجودٌ وليس دليلاً ⇒ رفضٌ dest_not_dir ولا يُمَسّ", () => {
+      const dest = join(dir, `file-${tag}`);
+      writeFileSync(dest, "keep");
+      const r = extract("good.tar", dest, noFilter);
+      expect(r.rc).toBe(1);
+      expect(r.err).toContain("extract-reject dest_not_dir");
+      expect(readFileSync(dest, "utf8")).toBe("keep");
+    });
+
     for (const bad of BAD) {
       test(`${bad}: يُرفَضُ ولا يُكتَبُ شيء`, () => {
         const dest = join(dir, `${bad}-${tag}`, "x");

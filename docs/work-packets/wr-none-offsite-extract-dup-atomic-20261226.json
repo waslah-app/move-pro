@@ -23,7 +23,8 @@
   "tests": [
     "bun test tests/unit/offsite-tool-extract.test.ts",
     "bun scripts/check-state-sync.ts",
-    "node scripts/check-roadmap.mjs"
+    "node scripts/check-roadmap.mjs",
+    "bash deploy/casaos/tests/offsite-stages-test.sh"
   ],
   "evidence": [
     {
@@ -31,8 +32,12 @@
       "result": "18 pass · 18 fail (2026-12-26)"
     },
     {
-      "command": "bun test tests/unit/offsite-tool-extract.test.ts (بعدَ الإصلاح)",
-      "result": "36 pass · 0 fail (2026-12-26)"
+      "command": "bun test tests/unit/offsite-tool-extract.test.ts (بعدَ الإصلاح، مع هدفٍ غيرِ موجود وهدفٍ ليس دليلاً)",
+      "result": "40 pass · 0 fail (2026-12-26)"
+    },
+    {
+      "command": "bash deploy/casaos/tests/offsite-stages-test.sh (محلّيًّا، age 1.2.1، rclone 1.75.2)",
+      "result": "pass=134 fail=0 (CI على fcf9605a: 133/1 في test 12 — الهدفُ غيرُ موجود؛ صُحِّح)"
     }
   ],
   "constraints": [
