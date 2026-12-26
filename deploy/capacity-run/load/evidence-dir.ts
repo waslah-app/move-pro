@@ -30,7 +30,10 @@ function errCode(e: unknown): string | undefined {
 function checkOwnedDir(dir: string): void {
   let fd: number;
   try {
-    fd = openSync(dir, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    // فتحٌ للقراءةِ بلا O_CREAT: لا يُنشئُ شيئًا، والوضعُ 0o700 تتجاهلُه النواةُ هنا.
+    // يُمرَّرُ صريحًا لأنّ CodeQL `js/insecure-temporary-file` (#73) يعدُّ كلَّ `openSync` بلا
+    // وضعٍ مقيَّدٍ إنشاءَ ملفٍّ في دليلِ /tmp.
+    fd = openSync(dir, O_RDONLY | O_DIRECTORY | O_NOFOLLOW, 0o700);
   } catch (e) {
     // الرفضُ قد وقعَ بالفتح (رابطٌ رمزيٌّ ⇒ ELOOP أو ENOTDIR على Linux مع O_DIRECTORY؛
     // غيرُ دليلٍ ⇒ ENOTDIR). lstat هنا لنصِّ الخطأِ وحدَه، ولا يُستعمَلُ المسارُ بعدَه.
