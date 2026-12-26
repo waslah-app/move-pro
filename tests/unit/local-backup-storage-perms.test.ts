@@ -32,10 +32,9 @@ afterEach(() => {
   for (const r of roots.splice(0)) rmSync(r, { recursive: true, force: true });
 });
 const bytes = new TextEncoder().encode("dump");
-const posix = process.platform !== "win32";
 
 describe("local backup storage — permissions (CodeQL #52)", () => {
-  test.if(posix)("creates the directory 0700 and the file 0600", async () => {
+  test("creates the directory 0700 and the file 0600", async () => {
     const dir = join(root(), "backups");
     const r = await createLocalBackupStorage({ directory: dir }).upload("a.dump", bytes);
     expect(r.ok).toBe(true);
@@ -53,24 +52,21 @@ describe("local backup storage — permissions (CodeQL #52)", () => {
     expect(readdirSync(dir)).toEqual(["a.dump"]);
   });
 
-  test.if(posix)(
-    "a symlink planted at the backup name is replaced, its target untouched",
-    async () => {
-      const r = root();
-      const dir = join(r, "b");
-      mkdirSync(dir, { mode: 0o700 });
-      const victim = join(r, "victim");
-      writeFileSync(victim, "keep");
-      symlinkSync(victim, join(dir, "a.dump"));
-      expect((await createLocalBackupStorage({ directory: dir }).upload("a.dump", bytes)).ok).toBe(
-        true,
-      );
-      expect(readFileSync(victim, "utf8")).toBe("keep");
-      expect(lstatSync(join(dir, "a.dump")).isSymbolicLink()).toBe(false);
-    },
-  );
+  test("a symlink planted at the backup name is replaced, its target untouched", async () => {
+    const r = root();
+    const dir = join(r, "b");
+    mkdirSync(dir, { mode: 0o700 });
+    const victim = join(r, "victim");
+    writeFileSync(victim, "keep");
+    symlinkSync(victim, join(dir, "a.dump"));
+    expect((await createLocalBackupStorage({ directory: dir }).upload("a.dump", bytes)).ok).toBe(
+      true,
+    );
+    expect(readFileSync(victim, "utf8")).toBe("keep");
+    expect(lstatSync(join(dir, "a.dump")).isSymbolicLink()).toBe(false);
+  });
 
-  test.if(posix)("a directory that is a symlink is refused, nothing written", async () => {
+  test("a directory that is a symlink is refused, nothing written", async () => {
     const r = root();
     const real = join(r, "real");
     mkdirSync(real);
