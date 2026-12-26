@@ -32,6 +32,8 @@ GitHub Security (`/security/code-scanning`) وكل إغلاق لتنبيه يُ�
 - التنبيه #5 في `deploy/casaos/offsite-tool.py` (`extract`): يُفحَصُ كلُّ عضوٍ داخلَ `extract` بشروطِ `check-tar` قبلَ أيِّ كتابة،
   ثمّ `extractall(members=…, filter="data")`، وبلا `tarfile.data_filter` كتابةٌ يدويّةٌ بـ`O_EXCL|O_NOFOLLOW`.
   الاختبار: `tests/unit/offsite-tool-extract.test.ts` (18؛ على main 1 ناجح و17 فاشل). يُغلَقُ آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
+- متابعة (117-L1/L2): `extract` يرفضُ الاسمَ المكرّرَ قبلَ الكتابة، ويفكُّ في دليلٍ مؤقّتٍ داخلَ الهدف ثمّ `rename` لكلِّ ملفّ مع تراجعٍ كاملٍ عندَ أيِّ فشل؛
+  فلا يبقى في الهدفِ ملفٌّ جزئيٌّ بأيٍّ من المسارين. الاختبار: 36 (على main 18 ناجحًا و18 فاشلًا).
 
 ## ما لا يثبته وجود هذا الملف
 
