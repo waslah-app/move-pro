@@ -106,28 +106,74 @@ def extract(path, dest):
     """فكٌّ دفاعيٌّ: كلُّ عضوٍ يُفحَصُ هنا أيضاً (لا يُعوَّلُ على check-tar وحدَه)، ثمّ مرشّحُ 'data'.
 
     أيُّ عضوٍ مرفوضٍ ⇒ لا يُكتَبُ شيءٌ (CodeQL py/tarslip).
+    117-L1: اسمٌ مكرَّرٌ داخلَ الأرشيفِ يُرفَضُ هنا قبلَ أيِّ كتابة (لا يُعوَّلُ على check-tar).
+    117-L2: الفكُّ (بالمسارين) يتمُّ في دليلٍ مؤقّتٍ داخلَ الهدفِ نفسِه (نظامُ الملفّاتِ ذاتُه)، ثمّ يُنقَلُ كلُّ ملفٍّ
+    بـrename ذرّيّ؛ أيُّ فشلٍ في المنتصفِ ⇒ يُحذَفُ المؤقّتُ ويُتراجَعُ عمّا نُقِل، فلا يبقى في الهدفِ ملفٌّ جزئيّ.
     """
-    with tarfile.open(path, "r:") as t:
+    try:
+        t = tarfile.open(path, "r:")
         members = t.getmembers()
+    except (tarfile.TarError, OSError, EOFError) as e:
+        die("extract-reject unreadable (%s)" % type(e).__name__)
+    with t:
+        seen = set()
         for m in members:
             if not _extractable(m):
                 die("extract-reject member_not_allowed")
-        if hasattr(tarfile, "data_filter"):
-            t.extractall(dest, members=members, filter="data")
-            return
+            if m.name in seen:
+                die("extract-reject duplicate_member")
+            seen.add(m.name)
+        # كالسلوكِ السابق (extractall): هدفٌ غيرُ موجودٍ يُنشأ (offsite-restore-drill.sh يمرّرُ مساراً جديداً).
+        # موجودٌ وليس دليلاً ⇒ رفض.
+        if not os.path.lexists(dest):
+            try:
+                os.makedirs(dest, mode=0o700)
+            except OSError as e:
+                die("extract-reject dest_create (%s)" % type(e).__name__)
         root = os.path.realpath(dest)
-        for m in members:
-            out = os.path.join(root, m.name)
-            if os.path.dirname(os.path.realpath(out)) != root:
-                die("extract-reject path_not_allowed")
-            src = t.extractfile(m)
-            fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
-            with os.fdopen(fd, "wb") as fh, src:
-                while True:
-                    chunk = src.read(1 << 20)
-                    if not chunk:
-                        break
-                    fh.write(chunk)
+        if not os.path.isdir(root):
+            die("extract-reject dest_not_dir")
+        if any(os.path.lexists(os.path.join(root, n)) for n in seen):
+            die("extract-reject dest_not_empty")
+        stage = tempfile.mkdtemp(prefix=".extract-", dir=root)
+        moved = []
+        try:
+            if hasattr(tarfile, "data_filter"):
+                t.extractall(stage, members=members, filter="data")
+            else:
+                for m in members:
+                    out = os.path.join(stage, m.name)
+                    if os.path.dirname(os.path.realpath(out)) != os.path.realpath(stage):
+                        die("extract-reject path_not_allowed")
+                    src = t.extractfile(m)
+                    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+                    with os.fdopen(fd, "wb") as fh, src:
+                        while True:
+                            chunk = src.read(1 << 20)
+                            if not chunk:
+                                break
+                            fh.write(chunk)
+                    if os.path.getsize(out) != m.size:
+                        die("extract-reject short_member")
+            for m in members:
+                target = os.path.join(root, m.name)
+                if os.path.lexists(target):
+                    die("extract-reject dest_not_empty")
+                os.rename(os.path.join(stage, m.name), target)
+                moved.append(target)
+            moved = []
+        except (tarfile.TarError, OSError, EOFError) as e:
+            die("extract-reject io_error (%s)" % type(e).__name__)
+        finally:
+            for f in moved:
+                try:
+                    os.unlink(f)
+                except OSError:
+                    pass
+            for f in os.listdir(stage) if os.path.isdir(stage) else ():
+                os.unlink(os.path.join(stage, f))
+            if os.path.isdir(stage):
+                os.rmdir(stage)
 
 
 def check_inner(d, ts):
