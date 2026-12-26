@@ -1,0 +1,51 @@
+{
+  "id": "wr-none-codeql-55-truncate-race-20261226",
+  "goal": "إغلاقُ تنبيهِ CodeQL js/file-system-race (#55): truncateToLast في FileStore لا يُضيِّعُ سطرًا أُلحِقَ أثناءَ الاقتطاع.",
+  "canonical_source": [
+    "docs/adr/0012-isolated-agent-core-layer.md"
+  ],
+  "implementation": [
+    "packages/agent-core/memory/storage.ts",
+    "tests/unit/agent-core-storage-race.test.ts"
+  ],
+  "state": [
+    "docs/SYSTEM_STATE.md"
+  ],
+  "roadmap": [
+    "ROADMAP.md"
+  ],
+  "affected_docs": [
+    "docs/governance/CODE_SCANNING.md"
+  ],
+  "decision": "قفلُ ملفٍّ استشاريٌّ <path>.lock بـwx يحملُ رقمَ العمليّة يأخذُه appendLine وtruncateToLast؛ إزالةُ قفلِ عمليّةٍ ميّتة؛ مهلةُ 500ms ثمّ فشلٌ صريحٌ بلا كتابة؛ الاقتطاعُ يكتبُ ملفًّا مؤقّتًا بـwx ثمّ rename.",
+  "tests": [
+    "bun test tests/unit/agent-core-storage-race.test.ts",
+    "bun test tests/unit/agent-core-memory.test.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/agent-core-storage-race.test.ts (على main)",
+      "result": "0 pass · 3 fail ×3 (2026-12-26)"
+    },
+    {
+      "command": "bun test tests/unit/agent-core-storage-race.test.ts (بعدَ الإصلاح)",
+      "result": "3 pass · 0 fail ×3 (2026-12-26)"
+    },
+    {
+      "command": "طفرة: truncateToLast بلا قفل",
+      "result": "2 pass · 1 fail ×3 — يفشلُ اختبارُ السباق (2026-12-26)"
+    },
+    {
+      "command": "bun test tests/unit",
+      "result": "8211 pass · 0 fail (2026-12-26، bun 1.5.0 محلّيًّا)"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا أسرار",
+    "لا تغييرَ لإعداد CodeQL",
+    "لا رفضَ لأيِّ تنبيه"
+  ],
+  "limitations": "القفلُ استشاريٌّ على قرصٍ محلّيٍّ واحد؛ اختبارُ السباقِ احتماليّ؛ لا يُغلَقُ التنبيهُ إلّا بتحليلِ CodeQL على main بعدَ الدمج؛ CI يستخدمُ bun 1.4.5 والتشغيلُ المحلّيّ 1.5.0."
+}

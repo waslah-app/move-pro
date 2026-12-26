@@ -25,7 +25,19 @@
  * علاقة له بهذه الطبقة إطلاقاً.
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import {
+  appendFileSync,
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { guardedSync } from "../fallback.ts";
 
@@ -53,8 +65,87 @@ export function createNullFileStore(): FileStore {
   };
 }
 
+/** مهلةُ انتظارِ قفلِ ملفّ JSONL (CodeQL #55). تجاوزُها فشلٌ صريحٌ لا كتابةٌ بلا قفل. */
+const LOCK_WAIT_MS = 500;
+const LOCK_POLL_MS = 2;
+
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/** هل العمليّةُ صاحبةُ القفلِ حيّة؟ `kill(pid, 0)` لا يُرسل إشارة؛ EPERM تعني أنّها حيّة. */
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
 export function createFileStore(root: string, log?: StorageLog): FileStore {
   const base = resolve(root);
+
+  /**
+   * CodeQL #55 (js/file-system-race): `truncateToLast` كان يفحصُ ثمّ يقرأُ ثمّ يكتب،
+   * فسطرٌ تُلحقُه عمليّةٌ أخرى بينَ القراءةِ والكتابةِ يضيع. الإلحاقُ والاقتطاعُ
+   * يأخذانِ الآنَ قفلًا واحدًا: ملفُّ `<path>.lock` يُنشأُ بـ`wx` (O_EXCL) ويحملُ
+   * رقمَ العمليّة. قفلُ عمليّةٍ ميّتةٍ يُزال. ضمنَ العمليّةِ الواحدةِ النداءاتُ
+   * متزامنةٌ فلا تتداخل؛ القفلُ لعمليّاتٍ تتشاركُ `runtimeRoot` على القرصِ نفسِه.
+   */
+  function withLock<T>(full: string, operation: () => T, onTimeout: T): T {
+    const lockPath = `${full}.lock`;
+    const deadline = Date.now() + LOCK_WAIT_MS;
+    let fd: number | null = null;
+    while (fd === null) {
+      try {
+        fd = openSync(lockPath, "wx", 0o600);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        let holder = Number.NaN;
+        try {
+          holder = Number.parseInt(readFileSync(lockPath, "utf8"), 10);
+        } catch {
+          // القفلُ أُزيلَ للتوّ أو لم يُكتَب رقمُه بعد: نعيدُ المحاولة.
+        }
+        if (
+          Number.isInteger(holder) &&
+          holder > 0 &&
+          holder !== process.pid &&
+          !processAlive(holder)
+        ) {
+          try {
+            unlinkSync(lockPath);
+          } catch {
+            // أزالَه غيرُنا.
+          }
+          continue;
+        }
+        if (Date.now() >= deadline) {
+          log?.("agent_core.storage_lock_timeout", { file: full.slice(base.length + 1) });
+          return onTimeout;
+        }
+        sleepSync(LOCK_POLL_MS);
+      }
+    }
+    try {
+      writeSync(fd, String(process.pid));
+      return operation();
+    } finally {
+      closeSync(fd);
+      unlinkSync(lockPath);
+    }
+  }
+
+  /** يقرأُ الملفَّ أو يعيدُ null إن لم يوجد — بلا فحصٍ مسبقٍ للوجود. */
+  function readIfPresent(full: string): string | null {
+    try {
+      return readFileSync(full, "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+  }
 
   /**
    * يمنع الخروج من الجذر. المسارات كلها داخلية اليوم، لكن حارسٌ على كتابة القرص
@@ -133,8 +224,14 @@ export function createFileStore(root: string, log?: StorageLog): FileStore {
       return guardedSync(
         () => {
           ensureDir(full);
-          appendFileSync(full, `${JSON.stringify(value)}\n`, "utf8");
-          return true;
+          return withLock(
+            full,
+            () => {
+              appendFileSync(full, `${JSON.stringify(value)}\n`, "utf8");
+              return true;
+            },
+            false,
+          );
         },
         false,
         log,
@@ -146,14 +243,27 @@ export function createFileStore(root: string, log?: StorageLog): FileStore {
       if (full === null || maxLines <= 0) return 0;
       return guardedSync(
         () => {
-          if (!existsSync(full)) return 0;
-          const lines = readFileSync(full, "utf8")
-            .split("\n")
-            .filter((line) => line.trim() !== "");
-          if (lines.length <= maxLines) return 0;
-          const kept = lines.slice(lines.length - maxLines);
-          writeFileSync(full, `${kept.join("\n")}\n`, "utf8");
-          return lines.length - kept.length;
+          ensureDir(full);
+          return withLock(
+            full,
+            () => {
+              const content = readIfPresent(full);
+              if (content === null) return 0;
+              const lines = content.split("\n").filter((line) => line.trim() !== "");
+              if (lines.length <= maxLines) return 0;
+              const kept = lines.slice(lines.length - maxLines);
+              // ملفٌّ مؤقّتٌ جديدٌ (wx) ثمّ rename ذرّيّ: انقطاعٌ أثناءَ الكتابةِ يتركُ الأصلَ سليمًا.
+              const temporary = `${full}.${randomUUID()}.tmp`;
+              writeFileSync(temporary, `${kept.join("\n")}\n`, {
+                encoding: "utf8",
+                flag: "wx",
+                mode: 0o600,
+              });
+              renameSync(temporary, full);
+              return lines.length - kept.length;
+            },
+            0,
+          );
         },
         0,
         log,
