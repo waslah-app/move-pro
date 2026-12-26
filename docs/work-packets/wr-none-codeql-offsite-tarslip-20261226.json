@@ -1,0 +1,31 @@
+{
+  "id": "wr-none-codeql-offsite-tarslip-20261226",
+  "goal": "إغلاقُ تنبيهِ CodeQL py/tarslip (#5): extract في offsite-tool.py يفحصُ كلَّ عضوٍ بنفسِه قبلَ الفكِّ ولا يعتمدُ على check-tar السابق.",
+  "canonical_source": ["docs/adr/0298-casaos-offsite-backup-hardening.md"],
+  "implementation": ["deploy/casaos/offsite-tool.py", "tests/unit/offsite-tool-extract.test.ts"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/adr/0298-casaos-offsite-backup-hardening.md",
+    "deploy/casaos/OFFSITE-BACKUP.md",
+    "docs/governance/CODE_SCANNING.md"
+  ],
+  "decision": "شروطُ check-tar نفسُها (اسمٌ مسطّحٌ آمن، ملفٌّ عاديّ، بلا 0o7000) داخلَ extract، كلُّه أو لا شيء؛ ثمّ extractall(members=..., filter=\"data\")؛ وبلا data_filter كتابةٌ يدويّةٌ بـO_EXCL|O_NOFOLLOW.",
+  "tests": [
+    "bun test tests/unit/offsite-tool-extract.test.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/offsite-tool-extract.test.ts (على main)",
+      "result": "1 pass · 17 fail (2026-12-26)"
+    },
+    {
+      "command": "bun test tests/unit/offsite-tool-extract.test.ts (بعدَ الإصلاح)",
+      "result": "18 pass · 0 fail (2026-12-26)"
+    }
+  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL", "لا رفضَ لأيِّ تنبيه"],
+  "limitations": "لا يُغلَقُ التنبيهُ إلّا بتحليلِ CodeQL التالي على main بعدَ الدمج؛ والاختبارُ الذاتيُّ على خادمِ CasaOS (offsite-selftest.sh) لم يُشغَّل هنا."
+}
