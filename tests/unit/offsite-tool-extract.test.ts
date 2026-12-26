@@ -7,7 +7,15 @@
  */
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -54,9 +62,11 @@ function extract(archive: string, dest: string, noFilter = false, failRenameAt =
   const inject = failRenameAt
     ? `import os\n_r=os.rename\n_n=[0]\ndef _f(a,b):\n    _n[0]+=1\n    if _n[0]==${failRenameAt}: raise OSError('injected')\n    return _r(a,b)\nos.rename=_f\n`
     : "";
-  const code = inject + (noFilter
-    ? "import runpy,sys,tarfile\nif hasattr(tarfile,'data_filter'): del tarfile.data_filter\nsys.argv=sys.argv[1:]\nrunpy.run_path(sys.argv[0],run_name='__main__')"
-    : "import runpy,sys\nsys.argv=sys.argv[1:]\nrunpy.run_path(sys.argv[0],run_name='__main__')");
+  const code =
+    inject +
+    (noFilter
+      ? "import runpy,sys,tarfile\nif hasattr(tarfile,'data_filter'): del tarfile.data_filter\nsys.argv=sys.argv[1:]\nrunpy.run_path(sys.argv[0],run_name='__main__')"
+      : "import runpy,sys\nsys.argv=sys.argv[1:]\nrunpy.run_path(sys.argv[0],run_name='__main__')");
   const r = Bun.spawnSync(["python3", "-c", code, TOOL, "extract", join(dir, archive), dest]);
   return { rc: r.exitCode, err: r.stderr.toString() };
 }
@@ -69,7 +79,12 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const BAD = ["traversal", "deep", "absolute", "subdir", "symlink", "hardlink", "fifo", "setuid"];
-const PRE = ["MANIFEST.sha256", `config-${TS}.tgz`, `waslah-${TS}.dump`, `waslah-${TS}.dump.sha256`];
+const PRE = [
+  "MANIFEST.sha256",
+  `config-${TS}.tgz`,
+  `waslah-${TS}.dump`,
+  `waslah-${TS}.dump.sha256`,
+];
 
 for (const noFilter of [false, true]) {
   describe(noFilter ? "الفكُّ اليدويّ (بلا data_filter)" : "مرشّحُ data", () => {
