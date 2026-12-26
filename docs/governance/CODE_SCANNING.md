@@ -38,3 +38,14 @@ GitHub Security (`/security/code-scanning`) وكل إغلاق لتنبيه يُ�
 وجود سير العمل ليس دليلًا على أن الفحص يعمل. الدليل هو تحليل فعلي ظاهر في
 `GET /repos/waslah-app/move-pro/code-scanning/analyses` لكل لغة أعلاه، على `refs/heads/main` بعد الدمج.
 CodeQL ليس فحصًا مطلوبًا (Required Check) في الـruleset. إضافته إلى الفحوص المطلوبة قرار منفصل.
+
+## إصلاح js/insecure-temporary-file #45–#50 (2026-12-26)
+
+- أداةُ الحملِ `deploy/capacity-run/load/` (`db-audit.ts:360,498` و`multi-city-report.ts:161` و`capacity.ts:1394,1464,1478`) كانت تكتبُ
+  الأدلّةَ تحتَ `RUN_DIR` (افتراضُه `/tmp/cap-run`) بالصلاحيّاتِ الافتراضيّة، والدليلُ يُنشأُ بـ`mkdirSync` بلا فحص. الآن `evidence-dir.ts`:
+  `ensurePrivateDir` ينشئُ `RUN_DIR` و`evidence/` بـ0700، ويرفضُ رابطًا رمزيًّا أو غيرَ دليلٍ أو دليلًا لا نملكُه، ويُضيّقُ دليلًا قائمًا نملكُه
+  إلى 0700؛ و`writePrivateFile` يكتبُ 0600 ويرفضُ ملفًّا قائمًا رابطًا رمزيًّا. يُستدعى الأوّلُ عندَ تحميلِ `lib.ts` و`capacity.ts`.
+- **خطوة تشغيلية لمرة واحدة** على مقعدٍ قائم: ملفّاتُ الأدلّةِ القديمةُ وسجلّاتُ `appendFileSync` بقيت 0644، والدليلُ 0700 يحجبُها عن غيرِ المالك؛
+  ولمن نسخها خارجَه: `find "$RUN_DIR" -type f -exec chmod 600 {} +`.
+- الاختبار: `tests/unit/capacity-evidence-dir.test.ts` (8؛ على main فشلَ اختبارُ تحميلِ `lib.ts` بدليلٍ 0755 قائم). واختباراتُ `capacity-run/load` القائمة 141/141.
+  يُغلَقُ آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
