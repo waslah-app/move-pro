@@ -33,6 +33,14 @@ GitHub Security (`/security/code-scanning`) وكل إغلاق لتنبيه يُ�
   ثمّ `extractall(members=…, filter="data")`، وبلا `tarfile.data_filter` كتابةٌ يدويّةٌ بـ`O_EXCL|O_NOFOLLOW`.
   الاختبار: `tests/unit/offsite-tool-extract.test.ts` (18؛ على main 1 ناجح و17 فاشل). يُغلَقُ آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
 
+## إصلاح js/insecure-temporary-file #52 (2026-12-26)
+
+- `packages/infrastructure/backup/local-storage-adapter.ts:42` كان يكتبُ النسخةَ بـ`writeFile` بالصلاحيّاتِ الافتراضيّة (umask)
+  في دليلٍ قد يكونُ تحتَ `/tmp` (`BACKUP_LOCAL_DIR`). الآن يُنشأُ الدليلُ بـ0700، ويُرفَضُ إن كان رابطاً رمزيّاً أو ليس دليلاً
+  (`lstat`)، وتُكتَبُ النسخةُ في ملفٍّ جزئيٍّ جديدٍ باسمٍ عشوائيٍّ بـ`wx` (O_EXCL) و0600 ثمّ `rename` ذرّيّ، فرابطٌ مزروعٌ باسمِ
+  النسخةِ يُستبدَلُ ولا يُكتَبُ عبرَه. الملفّاتُ الجزئيّةُ لا تظهرُ في `list`.
+- الاختبار: `tests/unit/local-backup-storage-perms.test.ts` (5؛ على main 1 ناجح و4 فاشلة). يُغلَقُ آليًّا بتحليلِ main التالي؛ لا رفضَ لتنبيه.
+
 ## ما لا يثبته وجود هذا الملف
 
 وجود سير العمل ليس دليلًا على أن الفحص يعمل. الدليل هو تحليل فعلي ظاهر في
