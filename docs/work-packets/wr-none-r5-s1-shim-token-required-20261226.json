@@ -1,0 +1,41 @@
+{
+  "id": "wr-none-r5-s1-shim-token-required-20261226",
+  "goal": "R5-S1 (المراجع، الدورة الخامسة): محوّلُ Upstash REST لا يقبلُ رمزًا افتراضيًّا؛ يرفضُ الإقلاعَ برمزٍ غائبٍ أو قصيرٍ أو معروف.",
+  "canonical_source": ["docs/runtime-prerequisites.md"],
+  "implementation": [
+    "docker/upstash-rest-shim/token.ts",
+    "docker/upstash-rest-shim/shim.ts",
+    "docker/upstash-rest-shim/Dockerfile",
+    "docker-compose.f5-06.yml",
+    ".github/workflows/ci.yml",
+    "deploy/sandbox-soak/run_services.sh",
+    "deploy/sandbox-soak/config/sandbox.env",
+    "tests/unit/upstash-shim-token.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/runtime-prerequisites.md"],
+  "decision": "لا قيمةَ افتراضيّة: SHIM_TOKEN مطلوبٌ، 24 حرفًا فأكثر، لا قيمةَ معروفة؛ الخروجُ 1 قبلَ فتحِ المنفذِ وقبلَ تحميلِ ioredis. CI يولّدُ رمزًا عشوائيًّا مكتومًا لكلِّ تشغيلٍ (F5_06_SHIM_TOKEN)، والرصّةُ ترفضُ غيابَه، والصندوقُ الرمليُّ يولّدُ رمزًا 0600 مرّةً.",
+  "tests": [
+    "bun test tests/unit/upstash-shim-token.test.ts",
+    "bun test tests/unit/compose-env-contract.test.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/upstash-shim-token.test.ts (shim.ts من main)",
+      "result": "6 pass · 3 fail (2026-12-26)"
+    },
+    {
+      "command": "bun test tests/unit/upstash-shim-token.test.ts (الفرع)",
+      "result": "9 pass · 0 fail (2026-12-26)"
+    },
+    {
+      "command": "shim.ts من main بلا SHIM_TOKEN + Bearer shim-token",
+      "result": "يتجاوزُ التحقّقَ (لا 401)؛ الفرعُ بلا رمزٍ: خروج 1 «refusing to start»"
+    }
+  ],
+  "constraints": ["لا نشرَ ولا أسرار", "لا مسَّ بـCasaOS ولا بإعدادِ المضيف"],
+  "limitations": "رصّةُ F5-06 لم تُرفَع محلّيًّا (لا Docker)؛ الحكمُ لوظيفةِ chaos-multi-instance. صورةُ CasaOS مبنيّةٌ من 099c1076 فلا يمسّها هذا التغييرُ، ورمزُها في compose المضيفِ خارجَ المستودع: NOT VERIFIED."
+}
