@@ -2220,6 +2220,14 @@ jobs:
           docker pull "$ref"
           docker tag "$ref" oven/bun:1.4.5
 
+      # R5-S1: المحوّلُ لا رمزَ افتراضيًّا له؛ رمزٌ عشوائيٌّ لكلِّ تشغيلٍ، مكتومٌ في السجلّ.
+      - name: رمزُ محوّلِ Upstash لهذا التشغيل
+        run: |
+          set -euo pipefail
+          token=$(openssl rand -hex 24)
+          echo "::add-mask::$token"
+          echo "F5_06_SHIM_TOKEN=$token" >> "$GITHUB_ENV"
+
       - name: رفعُ رصةِ Docker Compose
         run: docker compose -f docker-compose.f5-06.yml -f .github/ci/compose.f5-06.mirror.yaml up -d --build
 

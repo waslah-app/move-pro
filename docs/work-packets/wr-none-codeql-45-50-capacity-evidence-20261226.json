@@ -1,0 +1,39 @@
+{
+  "id": "wr-none-codeql-45-50-capacity-evidence-20261226",
+  "goal": "إصلاحُ تنبيهات CodeQL js/insecure-temporary-file #45–#50: أدلّةُ أداةِ الحملِ في دليلٍ نملكُه 0700 وملفّاتٍ 0600 بلا كتابةٍ عبرَ رابطٍ رمزيّ.",
+  "canonical_source": ["docs/governance/CODE_SCANNING.md"],
+  "implementation": [
+    "deploy/capacity-run/load/evidence-dir.ts",
+    "deploy/capacity-run/load/lib.ts",
+    "deploy/capacity-run/load/capacity.ts",
+    "deploy/capacity-run/load/db-audit.ts",
+    "deploy/capacity-run/load/multi-city-report.ts",
+    "tests/unit/capacity-evidence-dir.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/CODE_SCANNING.md", "deploy/capacity-run/README.md"],
+  "decision": "ensurePrivateDir(EV, RUN_DIR) عندَ التحميل: 0700، رفضُ الرابطِ وغيرِ المملوك، تضييقُ القائم؛ writePrivateFile: 0600 ورفضُ الرابط.",
+  "tests": [
+    "bun test tests/unit/capacity-evidence-dir.test.ts",
+    "bun test (كلُّ اختباراتِ tests/unit التي تستوردُ capacity-run/load)",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/capacity-evidence-dir.test.ts (lib.ts من main)",
+      "result": "7 pass · 1 fail (2026-12-26)"
+    },
+    {
+      "command": "bun test tests/unit/capacity-evidence-dir.test.ts (الفرع)",
+      "result": "8 pass · 0 fail (2026-12-26)"
+    },
+    {
+      "command": "اختباراتُ tests/unit المستوردةُ لـcapacity-run/load",
+      "result": "141 pass · 0 fail (2026-12-26)"
+    }
+  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL", "لا رفضَ لأيِّ تنبيه"],
+  "limitations": "لم يُشغَّل حملٌ حقيقيٌّ (يحتاجُ المقعدَ والبوّابة). سجلّاتُ appendFileSync تبقى بالصلاحيّاتِ الافتراضيّةِ داخلَ دليلٍ 0700. التنبيهاتُ تُغلَقُ آليًّا بعدَ تحليلِ main فقط."
+}
