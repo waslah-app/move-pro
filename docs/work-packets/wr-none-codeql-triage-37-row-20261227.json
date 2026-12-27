@@ -1,0 +1,29 @@
+{
+  "id": "wr-none-codeql-triage-37-row-20261227",
+  "goal": "تصحيح صفّي #37 و#45–#50 في فرز CodeQL ليطابقا الحالة المقيسة من الواجهة.",
+  "canonical_source": ["docs/governance/CODEQL_TRIAGE_2026-12-26.md"],
+  "implementation": [],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/CODEQL_TRIAGE_2026-12-26.md"],
+  "decision": "لا قرار جديد. ملاحظة المراجع في الجولة 7: صف #37 يحتاج تصحيحًا.",
+  "tests": [
+    "bun scripts/check-system-state.ts",
+    "bun scripts/check-docs-budget.ts",
+    "bun scripts/check-docs-hygiene.ts",
+    "bun scripts/check-execution-roadmap.ts",
+    "bun scripts/check-state-sync.ts"
+  ],
+  "evidence": [
+    {
+      "command": "gh api repos/waslah-app/move-pro/code-scanning/alerts/{37,45..50}",
+      "result": "37 open (dd7725c8)؛ 45–50 fixed 2026-12-27T14:58:02Z"
+    },
+    {
+      "command": "gh api repos/waslah-app/move-pro/code-scanning/alerts?state=open",
+      "result": "60 open على main d5fe9bdb"
+    }
+  ],
+  "constraints": ["لا dismiss لأي إنذار", "لا تغيير شيفرة", "لا تغيير لـRulesets"],
+  "limitations": "وثيقة فقط؛ لا تعالج #37 نفسه."
+}

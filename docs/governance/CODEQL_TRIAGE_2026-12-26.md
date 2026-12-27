@@ -158,9 +158,10 @@
 | الإنذار | الطلب | الحالة |
 |---|---|---|
 | #1 و#2 `actions/missing-workflow-permissions` | [#116](https://github.com/waslah-app/move-pro/pull/116) | مدموج، والإنذاران `fixed` |
-| #37 `js/stack-trace-exposure` (القيمة الافتراضية `SHIM_TOKEN`) | [#120](https://github.com/waslah-app/move-pro/pull/120) | مفتوح |
-| #45 إلى #50 `js/insecure-temporary-file` (أداة الحمل) | [#121](https://github.com/waslah-app/move-pro/pull/121) | مفتوح |
+| #37 `js/stack-trace-exposure` (`docker/upstash-rest-shim/shim.ts`) | [#120](https://github.com/waslah-app/move-pro/pull/120) أغلق R5-S1 وحده، وهو القيمة الافتراضية لـ`SHIM_TOKEN`، ولا يعالج #37 | مفتوح. الحكم: إيجابي كاذب، فالمحوّل صورة اختبار لا تُشحن. لم يُرفض التنبيه (لا dismiss) |
+| #45 إلى #50 `js/insecure-temporary-file` (أداة الحمل) | [#121](https://github.com/waslah-app/move-pro/pull/121) | مدموج، والإنذارات الستة `fixed` (2026-12-27T14:58:02Z، تحليل main ‏`7ae04d2a`) |
 | #52 `js/insecure-temporary-file` (`local-storage-adapter.ts`) | [#119](https://github.com/waslah-app/move-pro/pull/119) | مدموج، والإنذار `fixed` |
 | #55 `js/file-system-race` (`agent-core/memory/storage.ts`) | [#123](https://github.com/waslah-app/move-pro/pull/123) | مدموج، والإنذار `fixed` |
 
+- **قياس 2026-12-27 بعد دمج #122 (main ‏`d5fe9bdb`):** ‏60 إنذارًا مفتوحًا. #45 إلى #50 `fixed`. #37 ما زال `open`، وآخر نسخة منه على `dd7725c8`. صُحّح صف #37، إذ كان يُفهم منه أن #120 يعالجه.
 - **قيد الإغلاق:** لا يُعدّ أي إنذار مغلقًا قبل أن يعيده تحليل main بعد الدمج بحالة `fixed`. لم يُرفض أي إنذار.
