@@ -7,7 +7,7 @@ WORKDIR /shim
 COPY package.json ./
 RUN bun install
 
-COPY shim.ts ./
+COPY shim.ts token.ts ./
 
 ENV NODE_ENV=production
 EXPOSE 8081

@@ -47,7 +47,7 @@ services:
       dockerfile: Dockerfile
     environment:
       REDIS_URL: redis://redis:6379
-      SHIM_TOKEN: shim-token
+      SHIM_TOKEN: ${F5_06_SHIM_TOKEN:?F5_06_SHIM_TOKEN must be set (R5-S1)}
       PORT: "8081"
     depends_on:
       redis:
@@ -69,7 +69,7 @@ services:
       SUPABASE_URL: https://supabase-unused.invalid
       SUPABASE_SERVICE_ROLE_KEY: fake-service-role-key
       UPSTASH_REDIS_REST_URL: http://upstash-shim:8081
-      UPSTASH_REDIS_REST_TOKEN: shim-token
+      UPSTASH_REDIS_REST_TOKEN: ${F5_06_SHIM_TOKEN:?F5_06_SHIM_TOKEN must be set (R5-S1)}
       DRIVER_BOT_TOKEN: fake-driver-bot-token
       RIDER_BOT_TOKEN: fake-rider-bot-token
       TELEGRAM_WEBHOOK_SECRET: chaos-webhook-secret-32chars-min-padding
