@@ -148,17 +148,19 @@
 
 ### الطلبات المرتبطة والعدد الحي (2026-12-27، main `f7ad6248ba4fd254ad4259ff77c85f4948e646fd`)
 
-- **المصدر:** `GET /repos/waslah-app/move-pro/code-scanning/alerts?state=open`، مقروء 2026-12-27: **68 إنذارًا مفتوحًا**.
-- **الإنذارات المُصلَحة (fixed):** #1 و#2 و#5.
+- **المصدر:** `GET /repos/waslah-app/move-pro/code-scanning/alerts?state=open`، مقروء 2026-12-27 ‏(بعد تحليل main ‏`3f3c6a89`): **66 إنذارًا مفتوحًا**.
+- **الإنذارات المُصلَحة (fixed):** #1 و#2 و#5 و#52 و#55.
   - #1 و#2 أُصلحا بتحليل main بعد دمج [#116](https://github.com/waslah-app/move-pro/pull/116).
   - #5 أُصلح بعد دمج #117.
+  - #55 أُصلح بتحليل main بعد دمج [#123](https://github.com/waslah-app/move-pro/pull/123) ‏(01:02:01Z).
+  - #52 أُصلح بتحليل main بعد دمج [#119](https://github.com/waslah-app/move-pro/pull/119) ‏(03:50:40Z).
 
 | الإنذار | الطلب | الحالة |
 |---|---|---|
 | #1 و#2 `actions/missing-workflow-permissions` | [#116](https://github.com/waslah-app/move-pro/pull/116) | مدموج، والإنذاران `fixed` |
 | #37 `js/stack-trace-exposure` (القيمة الافتراضية `SHIM_TOKEN`) | [#120](https://github.com/waslah-app/move-pro/pull/120) | مفتوح |
 | #45 إلى #50 `js/insecure-temporary-file` (أداة الحمل) | [#121](https://github.com/waslah-app/move-pro/pull/121) | مفتوح |
-| #52 `js/insecure-temporary-file` (`local-storage-adapter.ts`) | [#119](https://github.com/waslah-app/move-pro/pull/119) | مفتوح |
-| #55 `js/file-system-race` (`agent-core/memory/storage.ts`) | [#123](https://github.com/waslah-app/move-pro/pull/123) | مفتوح |
+| #52 `js/insecure-temporary-file` (`local-storage-adapter.ts`) | [#119](https://github.com/waslah-app/move-pro/pull/119) | مدموج، والإنذار `fixed` |
+| #55 `js/file-system-race` (`agent-core/memory/storage.ts`) | [#123](https://github.com/waslah-app/move-pro/pull/123) | مدموج، والإنذار `fixed` |
 
 - **قيد الإغلاق:** لا يُعدّ أي إنذار مغلقًا قبل أن يعيده تحليل main بعد الدمج بحالة `fixed`. لم يُرفض أي إنذار.
