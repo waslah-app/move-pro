@@ -1,0 +1,23 @@
+{
+  "id": "wr-none-system-state-freshness-20261227",
+  "goal": "إعادةُ فحصِ verify إلى الأخضر على main بإضافةِ صفِّ «آخر تحديث» يواكبُ الملاحظاتِ المؤرّخة، دونَ تخفيفِ حاجزِ الحداثة.",
+  "canonical_source": ["docs/SYSTEM_STATE.md"],
+  "implementation": [],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/SYSTEM_STATE.md"],
+  "decision": "صفٌّ جديدٌ في جدولِ «آخر تحديث» بتاريخِ 2026-12-27؛ MAX_STALENESS_DAYS = 14 دونَ تغيير.",
+  "tests": [
+    "bun scripts/check-system-state.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun scripts/check-system-state.ts (على main ffc1722f)",
+      "result": "stale: آخر تحديث 2026-12-12، قبل 15 يومًا (2026-12-27)"
+    }
+  ],
+  "constraints": ["لا شيفرةَ ولا نشرَ ولا أسرار", "لا تغييرَ لحاجزِ الحداثةِ ولا للـruleset"],
+  "limitations": "التاريخُ يعكسُ الوثيقةَ لا مراجعةً شاملةً لكلِّ أقسامِها."
+}
