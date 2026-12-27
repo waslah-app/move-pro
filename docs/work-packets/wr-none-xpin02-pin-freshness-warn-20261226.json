@@ -1,0 +1,39 @@
+{
+  "id": "wr-none-xpin02-pin-freshness-warn-20261226",
+  "goal": "تنبيهٌ يوميٌّ تنبيهيٌّ فقط بتقادُمِ `WASLA_CORE_SHA` عن main في CORE وبتغيُّرِ سطحِ العقد (XPIN-02)، دونَ بوّابةٍ ودونَ رفعِ التثبيت.",
+  "canonical_source": ["docs/governance/XPIN02_CORE_PIN_FRESHNESS.md"],
+  "implementation": [
+    "scripts/ci/core-pin-freshness-warn.sh",
+    "scripts/ci/test-core-pin-freshness-warn.sh",
+    ".github/workflows/core-pin-freshness-warn.yml",
+    "tests/unit/core-pin-freshness-warn.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/XPIN02_CORE_PIN_FRESHNESS.md"],
+  "decision": "قرارُ المالكِ 2026-12-26: حرّاسُ XPIN-02 تنبيهيّةٌ فقط؛ لا fail-closed بلا قرارٍ مستقلّ.",
+  "tests": [
+    "bun test tests/unit/core-pin-freshness-warn.test.ts",
+    "bash scripts/ci/test-core-pin-freshness-warn.sh",
+    "bun scripts/check-guard-enforcement.ts",
+    "bash scripts/action-pins-check.sh",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bash scripts/ci/test-core-pin-freshness-warn.sh",
+      "result": "TOTAL pass=15 fail=0"
+    },
+    {
+      "command": "CORE_DIR=<core checkout @ b82d6b1e> bash scripts/ci/core-pin-freshness-warn.sh",
+      "result": "behind=13 · XPIN02_STATUS=STALE_INTERNAL · exit 0"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا كتابةَ بياناتِ إنتاج",
+    "لا سياقَ مطلوبٌ جديد",
+    "لا تغييرَ لـRulesets"
+  ],
+  "limitations": "تنبيهٌ لا يُسقِطُ بناءً؛ لا يُثبتُ طزاجةً ولا جاهزيّة."
+}
