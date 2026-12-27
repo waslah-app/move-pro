@@ -14,7 +14,8 @@
  * لا يُسجَّلُ سرٌّ ولا payload — أعدادٌ وحالاتٌ ومعرّفاتٌ مقطوعةُ البادئةِ.
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { writePrivateFile } from "./evidence-dir.ts";
 import { EV, GEN_ID, sql, T0 } from "./lib.ts";
 import {
   type EgressTimeline,
@@ -357,7 +358,7 @@ const prePath = `${EV}/db-audit-pre.json`;
 async function main() {
   const snap = await snapshot();
   if (phase === "pre") {
-    writeFileSync(prePath, JSON.stringify({ gen: GEN_ID, phase, snapshot: snap }, null, 2));
+    writePrivateFile(prePath, JSON.stringify({ gen: GEN_ID, phase, snapshot: snap }, null, 2));
     console.log(JSON.stringify({ phase, ok: true, snapshot: snap }));
     await sql.end({ timeout: 5 });
     return;
@@ -495,7 +496,7 @@ async function main() {
     violations,
     verdict: violations.length === 0 ? "CLEAN" : "VIOLATIONS",
   };
-  writeFileSync(`${EV}/db-audit-post.json`, JSON.stringify(report, null, 2));
+  writePrivateFile(`${EV}/db-audit-post.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ phase, verdict: report.verdict, violations: violations.length }));
   await sql.end({ timeout: 5 });
   process.exit(violations.length === 0 ? 0 : 1);
