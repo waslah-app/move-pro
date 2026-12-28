@@ -1,0 +1,25 @@
+{
+  "id": "wr-none-approval-freshness-arrival-20261228",
+  "goal": "DIR-2026-12-27-09 §3: وقت وصول الرأس في approval-freshness هو وقت وصوله إلى هذا الطلب لا إلى GitHub، كي لا تُقبل موافقة أقدم من دخول الرأس الطلب.",
+  "canonical_source": ["docs/governance/REVIEW_POLICY.md"],
+  "implementation": [
+    ".github/workflows/approval-freshness.yml",
+    ".github/workflows/approval-freshness-selftest.yml"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/REVIEW_POLICY.md"],
+  "decision": "arrived = الأحدث بين أقدم check_suite للـSHA وأحدث تشغيل pull_request لهذا الـworkflow للـSHA؛ لا تشغيل → فشل. صلاحية إضافية: actions: read.",
+  "tests": ["bash .github/approval-freshness-selftest.sh"],
+  "evidence": [
+    {
+      "command": "bash .github/approval-freshness-selftest.sh <النسخة السابقة> ثم <المُصلحة> (محلي)",
+      "result": "السابقة 7/10 (تُخفق: SHA سبق الطلب، إعادة الفرع إلى رأس أقدم، غياب تشغيل الطلب) · المُصلحة 10/10"
+    }
+  ],
+  "constraints": [
+    "لا تغيير في الـruleset 28844745 ولا الفحوص المطلوبة ولا CODEOWNERS",
+    "الترقية إلى فحص مطلوب قرار مالك (D13)"
+  ],
+  "limitations": "إمكانية الوصول إلى الخلل في GitHub الحي NOT VERIFIED؛ ready_for_review وreopened يحرّكان وقت الوصول أيضًا (تشدد معلن)."
+}
