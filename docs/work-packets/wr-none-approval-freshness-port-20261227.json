@@ -1,0 +1,29 @@
+{
+  "id": "wr-none-approval-freshness-port-20261227",
+  "goal": "P1-1 (DIR-2026-12-27-06/07): نقلُ approval-freshness وapproval-freshness-retrigger من waslah-app/core@fb3a15b5 فحصًا غيرَ مطلوب، كي تُكشفَ الموافقةُ التي سبقت الرأسَ الحاليّ (R4-G1).",
+  "canonical_source": ["docs/governance/REVIEW_POLICY.md"],
+  "implementation": [
+    ".github/workflows/approval-freshness.yml",
+    ".github/workflows/approval-freshness-retrigger.yml"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/REVIEW_POLICY.md"],
+  "decision": "الفرقُ المقصودُ الوحيدُ عن Core: طلبٌ بلا موافقةٍ بعدُ ينجحُ بإشعار، لأنّ الفحصَ يقيسُ نضارةَ الموافقةِ لا وجودَها (شرطُ القبول 4). retrigger منقولٌ بلا تغيير.",
+  "tests": [
+    "محاكاةٌ محلّيّةٌ لخطوةِ run نفسِها بـgh مزيّف (7 حالات)",
+    "القياسُ الحيُّ على هذا الطلب: نجاحٌ بلا مراجعة، ثمّ نجاحٌ بموافقة، ثمّ فشلٌ بعدَ دفعٍ، ثمّ نجاحٌ بموافقةٍ جديدة"
+  ],
+  "evidence": [
+    {
+      "command": "harness.sh (محلّي) على خطوةِ run",
+      "result": "حديثة→0 · قديمة→1 · لا موافقة→0 بإشعار · CHANGES_REQUESTED→1 · المؤلف وحده→0 · قديمة ثمّ تعليق→1 · DISMISSED→0"
+    }
+  ],
+  "constraints": [
+    "لا تغييرَ في الـruleset 28844745 ولا الفحوصِ المطلوبةِ ولا CODEOWNERS",
+    "الترقيةُ إلى فحصٍ مطلوبٍ قرارُ مالك (D13)",
+    "لا نشرَ ولا أسرار"
+  ],
+  "limitations": "الحدودُ نفسُها في Core: الـworkflow يُقرأُ من رأسِ الطلب، وإعادةُ الفرعِ إلى SHA سبقَ وصولُه تعيدُ وقتَ وصولِه الأقدم."
+}
