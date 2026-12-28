@@ -1,0 +1,25 @@
+{
+  "id": "wr-none-approval-freshness-retrigger-20261228",
+  "goal": "AF-ISO-02: approval-freshness-retrigger يعيد تشغيلات pull_request لهذا الطلب وحده، لا تشغيل طلب آخر (مفتوح أو مغلق) يشترك في الـSHA.",
+  "canonical_source": ["docs/governance/REVIEW_POLICY.md"],
+  "implementation": [
+    ".github/workflows/approval-freshness-retrigger.yml",
+    ".github/workflows/approval-freshness-retrigger-selftest.yml"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/REVIEW_POLICY.md"],
+  "decision": "ترشيح التشغيلات بـselect(any(.pull_requests[]?; .number == PR)) ورقم الطلب متحقق منه بـ^[1-9][0-9]*$. لا تغيير في approval-freshness.yml.",
+  "tests": ["bash .github/approval-freshness-retrigger-selftest.sh"],
+  "evidence": [
+    {
+      "command": "bash .github/approval-freshness-retrigger-selftest.sh <السابقة> ثم <المُصلحة> (محلي)",
+      "result": "7 حالات: السابقة 3/7 · المُصلحة 7/7"
+    }
+  ],
+  "constraints": [
+    "لا تغيير في الـruleset 28844745 ولا الفحوص المطلوبة ولا CODEOWNERS",
+    "الترقية إلى فحص مطلوب قرار مالك (D13)"
+  ],
+  "limitations": "آخر check-run للطلب الآخر يبقى على الـSHA؛ أيّهما يعتمده الـruleset NOT VERIFIED (يُقاس في core#213). طلب من fork: pull_requests[] فارغة فتفشل إعادة التشغيل بلا حكم."
+}
