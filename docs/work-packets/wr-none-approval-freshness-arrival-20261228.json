@@ -9,7 +9,7 @@
   "state": ["docs/SYSTEM_STATE.md"],
   "roadmap": ["ROADMAP.md"],
   "affected_docs": ["docs/governance/REVIEW_POLICY.md"],
-  "decision": "arrived = الأحدث بين أقدم check_suite للـSHA، وأحدث تشغيل pull_request للـSHA تذكر pull_requests[] فيه هذا الطلب، وهذا التشغيل نفسه (pull_request على الرأس الحالي، وإلا فشل). عزل الطلب بعد مراجعة trust#139. صلاحية إضافية: actions: read.",
+  "decision": "arrived = الأحدث بين أقدم check_suite للـSHA، وأحدث تشغيل pull_request للـSHA تذكر pull_requests[] فيه هذا الطلب، وهذا التشغيل نفسه (pull_request على الرأس الحالي، وإلا فشل). عزل الطلب بعد مراجعة 2026-12-28 (لا مراجعة trust#139). صلاحية إضافية: actions: read.",
   "tests": ["bash .github/approval-freshness-selftest.sh"],
   "evidence": [
     {
