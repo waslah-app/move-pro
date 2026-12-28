@@ -15,11 +15,15 @@
     {
       "command": "bash .github/approval-freshness-retrigger-selftest.sh <السابقة> ثم <المُصلحة> (محلي)",
       "result": "7 حالات: السابقة 3/7 · المُصلحة 7/7"
+    },
+    {
+      "command": "move-pro#129 + طلب مؤقت #130 على 1617f3fa (حي)",
+      "result": "فشل doc-gate في suite #130 حجب #129 المعتمد؛ لم يرفعه إعادة تشغيل #129 ولا تعديل نص #130 ولا إعادة تشغيله ولا إغلاقه (AF-ISO-03: يحجب ولا يُخفي)"
     }
   ],
   "constraints": [
     "لا تغيير في الـruleset 28844745 ولا الفحوص المطلوبة ولا CODEOWNERS",
     "الترقية إلى فحص مطلوب قرار مالك (D13)"
   ],
-  "limitations": "آخر check-run للطلب الآخر يبقى على الـSHA؛ أيّهما يعتمده الـruleset NOT VERIFIED (يُقاس في core#213). طلب من fork: pull_requests[] فارغة فتفشل إعادة التشغيل بلا حكم."
+  "limitations": "آخر check-run للطلب الآخر يبقى على الـSHA؛ أيّهما يعتمده الـruleset NOT VERIFIED (يُقاس في core#213). طلب من fork: pull_requests[] فارغة فتفشل إعادة التشغيل بلا حكم. doc-gate-integrity في suite واحد مشترك (أحدث نتيجة تغلب)؛ إخفاء فشل به وحده NOT TESTED."
 }

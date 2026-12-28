@@ -28,8 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[1-9][0-9]*$ ]] || { echo "::error::bad PR number: $PR"; exit 1; }
-          # Every pull_request run on this head is re-run (one push can start more than one; seen on core#206 13a9af76),
-          # so no stale verdict stays on the head under the same name.
+          # Every pull_request run of THIS PR on this head is re-run (one push can start more than one; seen on core#206
+          # 13a9af76). Another PR's run on the same SHA keeps its own check suite and verdict (AF-ISO-02/03).
           for i in $(seq 1 40); do
             runs=$(gh api --paginate "repos/$REPO/actions/workflows/approval-freshness.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
               --jq ".workflow_runs[] | select(any(.pull_requests[]?; .number == $PR)) | \"\\(.id) \\(.status)\"")
