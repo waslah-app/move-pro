@@ -1,0 +1,26 @@
+{
+  "id": "wr-none-f007g-download-hash-check-20261229",
+  "goal": "F007-G: لا تنزيلَ في سيرِ عملٍ بلا فحصِ بصمةٍ أو توقيعٍ للملفِّ نفسِه في كتلةِ run نفسِها.",
+  "canonical_source": ["docs/governance/ACTION_PINNING.md"],
+  "implementation": [".github/workflows/ci.yml", "scripts/download-hash-check.py"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/ACTION_PINNING.md"],
+  "decision": "فحصٌ ثابتٌ واحدٌ مطابقٌ لملفِّ wasla-market (CLM-0884) في وظيفةِ verify، باختبارٍ ذاتيٍّ قبلَ فحصِ الشجرة.",
+  "tests": [
+    "python3 scripts/download-hash-check.py --self-test",
+    "python3 scripts/download-hash-check.py"
+  ],
+  "evidence": [
+    {
+      "command": "python3 scripts/download-hash-check.py --self-test (محلّي)",
+      "result": "29 PASS / 0 FAIL، وثماني طفراتٍ مكشوفة"
+    },
+    {
+      "command": "python3 scripts/download-hash-check.py على main 0fb9dc19 (محلّي)",
+      "result": "exit 1: موضعُ PGDG في integration فقط؛ وعلى فرعِ #132: exit 0"
+    }
+  ],
+  "constraints": ["لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"],
+  "limitations": "خطوةُ verify تفشلُ حتى يُدمَجَ #132. فحصٌ نصّيٌّ لا تحليلُ YAML، ولا يفحصُ السكربتاتِ المستدعاة."
+}

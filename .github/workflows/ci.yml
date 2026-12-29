@@ -52,6 +52,14 @@ jobs:
       - name: بصمةُ مفتاحِ PGDG مثبّتة (اختبار ذاتي)
         run: bash scripts/pgdg/pgdg-apt-selftest.sh
 
+      # F007-G: لا تنزيلَ (curl -o/-O، wget، Invoke-WebRequest -OutFile) في السيورِ إلّا ويُفحَصُ
+      # الملفُّ نفسُه بعدَه في كتلةِ run نفسِها (sha256sum -c / Get-FileHash / gpg --verify)؛
+      # وتمريرُ التنزيلِ إلى shell أو gpg أو tar مرفوضٌ دائماً. الاختبارُ الذاتيُّ قبلَ الفحص.
+      - name: التنزيلاتُ مفحوصةُ البصمةِ أو التوقيع (اختبار ذاتي ثم فحص)
+        run: |
+          python3 scripts/download-hash-check.py --self-test
+          python3 scripts/download-hash-check.py
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
@@ -2000,7 +2008,7 @@ jobs:
             body=$(curl -fsS -X POST http://localhost:8079 \
               -H 'authorization: Bearer waslah-ci-real-redis' \
               -H 'content-type: application/json' \
-              -d '["PING"]' 2>/dev/null || true)
+              -d '["PING"]' 2>/dev/null || true) # download-hash-exempt: readiness probe to a local service, reply only compared to PONG
             case "$body" in *PONG*) echo "✅ Redis حقيقيٌّ مُجيبٌ عبرَ REST بعدَ ${i} محاولةً"; exit 0;; esac
             sleep 2
           done

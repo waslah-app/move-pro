@@ -1,0 +1,38 @@
+{
+  "id": "wr-none-dhc01-download-hash-bypasses-20261229",
+  "goal": "DHC-01: سدُّ تجاوزاتِ حارسِ التنزيلاتِ التي وجدتْها مراجعةُ #133 (6538539738) وتوثيقُ حدودِه.",
+  "canonical_source": ["docs/governance/ACTION_PINNING.md"],
+  "implementation": [".github/workflows/ci.yml", "scripts/download-hash-check.py"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/ACTION_PINNING.md"],
+  "decision": "الملفُّ نفسُه بايتاً في wasla-market (scripts/checks/، CLM-0885). خطوةُ جهوزيّةِ Redis في ci.yml مستثناةٌ بسببٍ مكتوب: $(curl إلى خدمةٍ محلّيةٍ يُقارَنُ ردُّها بـPONG فقط.",
+  "tests": [
+    "python3 scripts/download-hash-check.py --self-test",
+    "python3 scripts/download-hash-check.py"
+  ],
+  "evidence": [
+    {
+      "command": "python3 scripts/download-hash-check.py --self-test (محلّي)",
+      "result": "54 PASS / 0 FAIL"
+    },
+    {
+      "command": "الحالاتُ الجديدةُ على كودِ f07fc6f1/f1460218 (محلّي)",
+      "result": "51 حالة: 36 PASS / 15 FAIL"
+    },
+    {
+      "command": "19 طفرةً على السكربت (محلّي)",
+      "result": "كلُّها مكشوفة"
+    },
+    {
+      "command": "python3 scripts/download-hash-check.py على دمجِ main 2f103881 (محلّي)",
+      "result": "29 ملفاً، 5 مفحوصة، 1 مستثنى (ci.yml جهوزية Redis)، 0 غيرُ مفحوص"
+    },
+    {
+      "command": "cmp مع wasla-market scripts/checks/download-hash-check.py",
+      "result": "متطابق؛ sha256 465dc75f…35c7cc"
+    }
+  ],
+  "constraints": ["لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"],
+  "limitations": "لا يغطّي gh release download ولا download-artifact ولا التنزيلَ بـpython أو لغةٍ أخرى، ولا السكربتاتِ المستدعاة. gpg --verify لا يُثبتُ أنّ المفتاحَ مثبّت. مصدرُ البصمةِ المتوقَّعةِ لا يُفحَص."
+}
