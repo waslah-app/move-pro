@@ -1,0 +1,38 @@
+{
+  "id": "wr-none-dhc03-download-hash-and-busybox-20261229",
+  "goal": "DHC-03: `&&` على سطرِ التحقّقِ يُحيِّدُه، وbusybox مفسِّر؛ آخرُ جولةِ ترقيعٍ للملف.",
+  "canonical_source": ["docs/governance/ACTION_PINNING.md"],
+  "implementation": ["scripts/download-hash-check.py"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/ACTION_PINNING.md"],
+  "decision": "الملفُّ نفسُه بايتاً في wasla-market (scripts/checks/، CLM-0887، طلبٌ منفصل). أيُّ && على سطرِ التحقّقِ يُسقِطُه؛ busybox قبلَ المفسِّرِ في الأنبوبِ وفي الاستعمال.",
+  "tests": [
+    "python3 scripts/download-hash-check.py --self-test",
+    "python3 scripts/download-hash-check.py"
+  ],
+  "evidence": [
+    {
+      "command": "python3 scripts/download-hash-check.py --self-test (محلّي)",
+      "result": "108 PASS / 0 FAIL"
+    },
+    {
+      "command": "الحالاتُ الجديدةُ والمعدَّلةُ على كودِ 2a90e298/d8a3207c (محلّي)",
+      "result": "9 FAIL، و5 ضوابطَ ناجحة"
+    },
+    {
+      "command": "29 طفرةً M20–M48 (محلّي)",
+      "result": "كلُّها مكشوفة"
+    },
+    {
+      "command": "bash -eo pipefail: sha256sum -c --status && exit 0; bash age.sh (محلّي)",
+      "result": "PAYLOAD-RAN، rc=0 قبلَ الإصلاح"
+    },
+    {
+      "command": "cmp مع wasla-market scripts/checks/download-hash-check.py",
+      "result": "متطابق؛ sha256 d0bf6c48…bc1b86"
+    }
+  ],
+  "constraints": ["لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"],
+  "limitations": "busybox لم يُشغَّل محلّياً (فحصٌ ثابت). تجاوزاتٌ معروفة: C=curl; $C، وcurl -K، والتحقّقُ داخلَ دالّةٍ لا تُستدعى، ونسخُ الملفِّ ثمّ تشغيلُه. لا جولاتِ ترقيعٍ بعدَ هذه."
+}
