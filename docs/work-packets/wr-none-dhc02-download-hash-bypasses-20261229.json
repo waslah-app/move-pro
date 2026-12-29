@@ -1,0 +1,38 @@
+{
+  "id": "wr-none-dhc02-download-hash-bypasses-20261229",
+  "goal": "DHC-02: سدُّ أنماطِ التجاوزِ العشرةِ التي وجدَها المراجعُ في الجولة 9ج، وتوثيقُ ما بقي.",
+  "canonical_source": ["docs/governance/ACTION_PINNING.md"],
+  "implementation": ["scripts/download-hash-check.py"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/ACTION_PINNING.md"],
+  "decision": "الملفُّ نفسُه بايتاً في wasla-market (scripts/checks/، CLM-0886، طلبٌ منفصل). أربعُ قواعدَ جديدة: الأنبوبُ إلى مفسِّر، وbacktick، والتحقّقُ المُحيَّد، والاستعمالُ قبلَ التحقّق.",
+  "tests": [
+    "python3 scripts/download-hash-check.py --self-test",
+    "python3 scripts/download-hash-check.py"
+  ],
+  "evidence": [
+    {
+      "command": "python3 scripts/download-hash-check.py --self-test (محلّي)",
+      "result": "96 PASS / 0 FAIL"
+    },
+    {
+      "command": "الحالاتُ الـ42 الجديدةُ على كودِ 0745d78f/77d0147e (محلّي)",
+      "result": "35 FAIL، و7 ضوابطَ ناجحة"
+    },
+    {
+      "command": "25 طفرةً M20–M44 (محلّي)",
+      "result": "كلُّها مكشوفة"
+    },
+    {
+      "command": "python3 scripts/download-hash-check.py على main f07be69f (محلّي)",
+      "result": "29 ملفاً، 5 مفحوصة، 1 مستثنى، 0 غيرُ مفحوص"
+    },
+    {
+      "command": "cmp مع wasla-market scripts/checks/download-hash-check.py",
+      "result": "متطابق؛ sha256 224f6d83…866d3"
+    }
+  ],
+  "constraints": ["لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"],
+  "limitations": "if ! …; then exit 1; fi و|| exit 1 مرفوضانِ عمداً. تجاوزاتٌ معروفة: C=curl; $C، وcurl -K، والتحقّقُ داخلَ دالّةٍ لا تُستدعى، ونسخُ الملفِّ ثمّ تشغيلُه."
+}
