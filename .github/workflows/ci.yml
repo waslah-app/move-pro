@@ -48,6 +48,14 @@ jobs:
           bash scripts/action-pins-check.sh --self-test
           bash scripts/action-pins-check.sh
 
+      # F007-G: لا تنزيلَ (curl -o/-O، wget، Invoke-WebRequest -OutFile) في السيورِ إلّا ويُفحَصُ
+      # الملفُّ نفسُه بعدَه في كتلةِ run نفسِها (sha256sum -c / Get-FileHash / gpg --verify)؛
+      # وتمريرُ التنزيلِ إلى shell أو gpg أو tar مرفوضٌ دائماً. الاختبارُ الذاتيُّ قبلَ الفحص.
+      - name: التنزيلاتُ مفحوصةُ البصمةِ أو التوقيع (اختبار ذاتي ثم فحص)
+        run: |
+          python3 scripts/download-hash-check.py --self-test
+          python3 scripts/download-hash-check.py
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
