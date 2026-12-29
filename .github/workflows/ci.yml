@@ -2008,7 +2008,7 @@ jobs:
             body=$(curl -fsS -X POST http://localhost:8079 \
               -H 'authorization: Bearer waslah-ci-real-redis' \
               -H 'content-type: application/json' \
-              -d '["PING"]' 2>/dev/null || true)
+              -d '["PING"]' 2>/dev/null || true) # download-hash-exempt: readiness probe to a local service, reply only compared to PONG
             case "$body" in *PONG*) echo "✅ Redis حقيقيٌّ مُجيبٌ عبرَ REST بعدَ ${i} محاولةً"; exit 0;; esac
             sleep 2
           done
