@@ -64,6 +64,25 @@
 
 **الحد:** لا يوجد حارس آلي يمنع تنزيلاً ثالثاً بلا تجزئة. هذا NOT ADDRESSED، ويُقترح فحص ساكن لكل `curl … -o` في `.github/workflows/` لاحقاً.
 
+## 2026-12-29 — بصمة مفتاح PGDG مثبتة (SC-PG-01)
+
+**الحقيقة (FACT):** خطوة «أدوات عميل PostgreSQL مطابقة لإصدار الخادم» في `ci.yml` (وظيفة `integration`) تنزّل `ACCC4CF8.asc` وتجعله `signed-by` لمصدر PGDG دون أي فحص لبصمته. أي مفتاح يعيده عنوان التنزيل يصير موثوقاً لحزم PGDG.
+
+**الإصلاح:**
+- `scripts/pgdg/pgdg-apt.sh install` يشترط مفتاحاً رئيسياً واحداً بصمته `B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8`، وإلا يخرج بـ`exit 1`. ثم يثبّته في `/usr/share/keyrings/` ويكتب مصدر https مع `signed-by=`.
+- الملف نفسه في wasla-market (`scripts/ops/db-backup/`، CLM-0883)، ومنه تستدعيه سيور النسخ والتمرين.
+
+**مصدر البصمة:** طابقت ثلاث قنوات مستقلة في 2026-12-29:
+- postgresql.org؛
+- keyserver.ubuntu.com؛
+- حزمة Debian `postgresql-common` (`pgdg/apt.postgresql.org.asc` في salsa.debian.org)، وملفها مطابق بايتاً لملف postgresql.org.
+
+**الاختبار:** يعمل `scripts/pgdg/pgdg-apt-selftest.sh` في `verify` بـ14 حالة:
+- مفتاح مزيف، والبصمة في معرّف المستخدم فقط، ومفتاحان في ملف واحد، وملف فارغ، وصفحة HTML، وملف مفقود؛
+- التثبيت بأدوات مزيفة؛
+- فحص ساكن يفشل إن ظهر في `.github/workflows/` أيٌّ من `trusted.gpg.d` أو `apt-key add` أو `curl … .asc`.
+
+**الحد:** إن دوّرت PGDG مفتاحها تفشل الخطوة fail-closed، حتى يُحدَّث `PGDG_FPR` والـfixture في طلب مُراجَع.
 
 ## 2026-12-29 — التنزيلاتُ في السيور: لا ملفَّ بلا فحصِ بصمةٍ أو توقيع (F007-G)
 
