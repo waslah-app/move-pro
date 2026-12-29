@@ -1,0 +1,26 @@
+{
+  "id": "wr-none-f007-age-sha256-20261229",
+  "goal": "F-007: تنزيلُ age الثاني في offsite-kit-windows يتحقّقُ من sha256 قبلَ التنفيذ، كالتنزيلِ الأوّل.",
+  "canonical_source": ["docs/governance/ACTION_PINNING.md"],
+  "implementation": [".github/workflows/offsite-kit-windows.yml"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/ACTION_PINNING.md"],
+  "decision": "السطرُ نفسُه والتجزئةُ نفسُها المستعملانِ في الوظيفةِ الأولى (cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10).",
+  "tests": ["offsite-kit-windows.yml (يعملُ على هذا الطلب لأنّ مسارَه ضمنَ paths)"],
+  "evidence": [
+    {
+      "command": "sha256sum age-v1.3.2-linux-amd64.tar.gz (تنزيلٌ مستقلّ) ومقارنةٌ بـdigest واجهةِ الإصدارات",
+      "result": "cbe24006…ac10 متطابق (المنفّذ، ثمّ المراجع في الجولة الثامنة)"
+    },
+    {
+      "command": "git apply --check على main 2729b340",
+      "result": "يُطبَّقُ بلا تعارض"
+    }
+  ],
+  "constraints": [
+    "لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS",
+    "offsite-kit يخصُّ CasaOS، وهو ليس إنتاجاً"
+  ],
+  "limitations": "لا حارسَ آليٌّ يمنعُ تنزيلاً ثالثاً بلا تجزئة (NOT ADDRESSED)."
+}
