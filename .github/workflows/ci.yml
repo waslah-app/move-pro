@@ -48,6 +48,18 @@ jobs:
           bash scripts/action-pins-check.sh --self-test
           bash scripts/action-pins-check.sh
 
+      # SC-PG-01: فحصُ بصمةِ مفتاحِ PGDG — اختبارٌ ذاتيٌّ بمفتاحٍ مزيّف وفحصٌ ساكنٌ للسيور.
+      - name: بصمةُ مفتاحِ PGDG مثبّتة (اختبار ذاتي)
+        run: bash scripts/pgdg/pgdg-apt-selftest.sh
+
+      # F007-G: لا تنزيلَ (curl -o/-O، wget، Invoke-WebRequest -OutFile) في السيورِ إلّا ويُفحَصُ
+      # الملفُّ نفسُه بعدَه في كتلةِ run نفسِها (sha256sum -c / Get-FileHash / gpg --verify)؛
+      # وتمريرُ التنزيلِ إلى shell أو gpg أو tar مرفوضٌ دائماً. الاختبارُ الذاتيُّ قبلَ الفحص.
+      - name: التنزيلاتُ مفحوصةُ البصمةِ أو التوقيع (اختبار ذاتي ثم فحص)
+        run: |
+          python3 scripts/download-hash-check.py --self-test
+          python3 scripts/download-hash-check.py
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
@@ -1352,13 +1364,8 @@ jobs:
           set -euo pipefail
           server_major="$(psql -h localhost -U postgres -d waslah -tAc 'show server_version' | cut -d. -f1 | tr -d '[:space:]')"
           echo "الخادم: إصدار رئيسيّ $server_major"
-          sudo install -d /usr/share/postgresql-common/pgdg
-          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
-            https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          codename="$(lsb_release -cs)"
-          repo="https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main"
-          signed="signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc"
-          printf 'deb [%s] %s\n' "$signed" "$repo" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          # SC-PG-01: بصمةُ مفتاحِ PGDG مثبّتةٌ ومفحوصة قبلَ الثقة به (scripts/pgdg/pgdg-apt.sh)
+          bash scripts/pgdg/pgdg-apt.sh install
           sudo apt-get update -qq
           sudo apt-get install -y -qq "postgresql-client-${server_major}"
           echo "/usr/lib/postgresql/${server_major}/bin" >> "$GITHUB_PATH"
@@ -2001,7 +2008,7 @@ jobs:
             body=$(curl -fsS -X POST http://localhost:8079 \
               -H 'authorization: Bearer waslah-ci-real-redis' \
               -H 'content-type: application/json' \
-              -d '["PING"]' 2>/dev/null || true)
+              -d '["PING"]' 2>/dev/null || true) # download-hash-exempt: readiness probe to a local service, reply only compared to PONG
             case "$body" in *PONG*) echo "✅ Redis حقيقيٌّ مُجيبٌ عبرَ REST بعدَ ${i} محاولةً"; exit 0;; esac
             sleep 2
           done
