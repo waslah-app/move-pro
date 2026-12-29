@@ -48,6 +48,10 @@ jobs:
           bash scripts/action-pins-check.sh --self-test
           bash scripts/action-pins-check.sh
 
+      # SC-PG-01: فحصُ بصمةِ مفتاحِ PGDG — اختبارٌ ذاتيٌّ بمفتاحٍ مزيّف وفحصٌ ساكنٌ للسيور.
+      - name: بصمةُ مفتاحِ PGDG مثبّتة (اختبار ذاتي)
+        run: bash scripts/pgdg/pgdg-apt-selftest.sh
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
@@ -1352,13 +1356,8 @@ jobs:
           set -euo pipefail
           server_major="$(psql -h localhost -U postgres -d waslah -tAc 'show server_version' | cut -d. -f1 | tr -d '[:space:]')"
           echo "الخادم: إصدار رئيسيّ $server_major"
-          sudo install -d /usr/share/postgresql-common/pgdg
-          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
-            https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          codename="$(lsb_release -cs)"
-          repo="https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main"
-          signed="signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc"
-          printf 'deb [%s] %s\n' "$signed" "$repo" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          # SC-PG-01: بصمةُ مفتاحِ PGDG مثبّتةٌ ومفحوصة قبلَ الثقة به (scripts/pgdg/pgdg-apt.sh)
+          bash scripts/pgdg/pgdg-apt.sh install
           sudo apt-get update -qq
           sudo apt-get install -y -qq "postgresql-client-${server_major}"
           echo "/usr/lib/postgresql/${server_major}/bin" >> "$GITHUB_PATH"
