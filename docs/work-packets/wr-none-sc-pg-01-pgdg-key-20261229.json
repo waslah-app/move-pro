@@ -1,0 +1,28 @@
+{
+  "id": "wr-none-sc-pg-01-pgdg-key-20261229",
+  "goal": "SC-PG-01: مفتاحُ PGDG في integration لا يُوثَقُ به إلّا إذا طابقت بصمتُه B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8.",
+  "canonical_source": ["docs/governance/ACTION_PINNING.md"],
+  "implementation": [
+    ".github/workflows/ci.yml",
+    "scripts/pgdg/pgdg-apt.sh",
+    "scripts/pgdg/pgdg-apt-selftest.sh",
+    "scripts/pgdg/fixtures/pgdg-ACCC4CF8.asc"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/ACTION_PINNING.md"],
+  "decision": "سكربتٌ واحدٌ مطابقٌ لسكربتِ wasla-market (CLM-0883)؛ keyring في /usr/share/keyrings ومصدرُ https بـsigned-by.",
+  "tests": ["bash scripts/pgdg/pgdg-apt-selftest.sh"],
+  "evidence": [
+    {
+      "command": "bash scripts/pgdg/pgdg-apt-selftest.sh (محلّي)",
+      "result": "14 PASS / 0 FAIL"
+    },
+    {
+      "command": "gpg --show-keys --with-colons على postgresql.org وkeyserver.ubuntu.com وsalsa postgresql-common",
+      "result": "البصمةُ نفسُها في الثلاث"
+    }
+  ],
+  "constraints": ["لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"],
+  "limitations": "تدويرُ PGDG لمفتاحِها يُسقطُ الخطوةَ حتى يُحدَّثَ PGDG_FPR. والتثبيتُ الحقيقيُّ عبرَ apt يُثبَتُ في تشغيلِ integration على هذا الطلب."
+}
