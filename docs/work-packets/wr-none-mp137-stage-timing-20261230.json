@@ -1,0 +1,38 @@
+{
+  "id": "wr-none-mp137-stage-timing-20261230",
+  "goal": "#137: معرفةُ المرحلةِ التي تستهلكُ المهلةَ في الاختبارِ الأوّلِ من unsubscribed-negotiation بلا رفعِ المهلة.",
+  "canonical_source": [
+    "docs/wasla-pro/14-test-log.md"
+  ],
+  "implementation": [
+    "tests/integration/unsubscribed-negotiation.test.ts"
+  ],
+  "state": [
+    "docs/SYSTEM_STATE.md"
+  ],
+  "roadmap": [
+    "ROADMAP.md"
+  ],
+  "affected_docs": [
+    "docs/wasla-pro/14-test-log.md"
+  ],
+  "decision": "قياسٌ فقط: سطرٌ لكلِّ مرحلةٍ فورَ انتهائها؛ المهلةُ 5000ms كما هي.",
+  "tests": [
+    "bun test tests/integration/unsubscribed-negotiation.test.ts"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/integration/unsubscribed-negotiation.test.ts (محلّي بلا قاعدة)",
+      "result": "0 pass / 19 skip / 0 fail"
+    },
+    {
+      "command": "bunx tsc --noEmit و biome check (محلّي)",
+      "result": "نظيف"
+    }
+  ],
+  "constraints": [
+    "لا رفعَ للمهلة",
+    "لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS"
+  ],
+  "limitations": "لا قياسَ محلّيًّا (لا PostgreSQL). سجلٌّ واحدٌ ناجحٌ لا يُثبتُ سببَ الانقضاء؛ يلزمُ تشغيلٌ ينقضي فيه الاختبارُ لتُعرَفَ المرحلة."
+}
