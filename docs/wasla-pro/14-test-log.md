@@ -398,9 +398,3 @@ image line, مع تحقّقٍ داخليٍّ من أنّ النصَّ تغيّر
 ## 2026-12-17 — صورُ CI من mirror.gcr.io بالبصمة (عطلُ Docker Hub، مؤقّت)
 
 - **العَرَض والقرار والتحقّق:** منذ 2026-12-16 نحو 20:38 UTC تفشلُ «Initialize containers» في كلِّ سحبٍ من Docker Hub (`toomanyrequests: too many failed login attempts`؛ التشغيل 49903585009). وافقَ المالكُ على `mirror.gcr.io` مؤقّتًا بالبصماتِ نفسِها وبلا tag متغيّر؛ بايتاتُ كلِّ manifest متطابقةٌ بين المصدرَين. التفاصيلُ والاستعادةُ (حذفُ البادئة و`.github/ci/compose.f5-06.mirror.yaml`) في `docs/work-packets/ci-mirror-gcr-docker-hub-outage-20261217.json`. حاجزُ `real-redis-runner` يقبلُ `mirror.gcr.io/library/redis` و`mirror.gcr.io/hiett/serverless-redis-http` بعينِهما لا أيَّ سجلٍّ آخر. الحَكَم: CI على الطلب.
-
-## 2026-12-30 — `#137`: توقيتُ مراحلِ «ينشر بطاقة في قروب المدينة» (`WR-NONE`)
-
-- **السبب:** 25 محاولةً في CI لهذا الاختبار: 23 ناجحة (الوسيط 524.94ms، الأقصى 712.64ms) واثنتان تجاوزتا مهلةَ 5000ms (التشغيل 52235359047 بـ5077.15ms، والتشغيل 52699720276 المحاولة 1 بـ5094.90ms). الرقمُ الكلّيُّ لا يقولُ أيُّ مرحلةٍ أبطأت.
-- **التغيير (اختبارٌ فقط):** `tests/integration/unsubscribed-negotiation.test.ts` يطبعُ `MP137_STAGE test=first_card stage=<الاسم> delta_ms=… total_ms=…` بعدَ كلِّ مرحلة: `driver_first_webhook` (أوّلُ اتّصالٍ في حوضِ الحاوية)، `driver_rest`، `order`، `publish`، `assertions`. المهلةُ لم تُرفَع، ولا توكيدَ خُفِّف، ولا محتوى يُطبَع.
-- **القياس:** محلّيًّا بلا PostgreSQL: 19 تخطٍّ (لا قياس). الأرقامُ من سجلِّ CI مربوطةً برقمِ التشغيلِ في #137.
