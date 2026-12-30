@@ -1,23 +1,15 @@
 {
   "id": "wr-none-af-iso-02-retrigger-port-20261230",
   "goal": "AF-ISO-02 · E-15: approval-freshness-retrigger يُعيدُ تشغيلاتِ هذا الطلبِ وحدَها كما في Core وMarket.",
-  "canonical_source": [
-    "docs/governance/REVIEW_POLICY.md"
-  ],
+  "canonical_source": ["docs/governance/REVIEW_POLICY.md"],
   "implementation": [
     ".github/workflows/approval-freshness-retrigger.yml",
     ".github/workflows/approval-freshness-retrigger-selftest.yml",
     ".github/approval-freshness-retrigger-selftest.sh"
   ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
-  "affected_docs": [
-    "docs/governance/REVIEW_POLICY.md"
-  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/REVIEW_POLICY.md"],
   "decision": "كتلةُ run من waslah-app/market بايتًا (عدا سطرِ الأصلِ الأوّل)، والاختبارُ الذاتيُّ بايتًا. الفرقُ المقصودُ عن Core (لا موافقة ⇒ نجاحٌ بإشعار) والفحصُ غيرُ المطلوب باقيان بتبريرهما.",
   "tests": [
     "bash .github/approval-freshness-retrigger-selftest.sh .github/workflows/approval-freshness-retrigger.yml"
