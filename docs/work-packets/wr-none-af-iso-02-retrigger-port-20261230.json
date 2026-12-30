@@ -36,8 +36,6 @@
       "result": "السطرُ الأوّلُ وحدَه"
     }
   ],
-  "constraints": [
-    "لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"
-  ],
+  "constraints": ["لا تغييرَ في الـruleset ولا الفحوصِ المطلوبة ولا CODEOWNERS ولا الأسرار"],
   "limitations": "لم يُقَس حيًّا على طلبين يتشاركان SHA في Move Pro (NOT TESTED)؛ القياسُ الحيُّ للعزلِ في tools#66."
 }
