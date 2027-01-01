@@ -38,7 +38,7 @@
  * **يُستخدَم من:** سلسلة `bun run ci`.
  * **وحداته النقية:** قابلة للحقن بالكامل — `changedFiles` و`manifests` مدخلات.
  */
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const REQUIRED_STATE_FILE = "docs/SYSTEM_STATE.md";
@@ -321,8 +321,10 @@ export function readManifests(manifestPaths: readonly string[]): WorkPacketManif
   return manifests;
 }
 
+// An argument array, never a shell string: a ref such as `HEAD;touch x` is one
+// (invalid) git argument, not a second command (CodeQL #64).
 function git(args: string[]): string {
-  return execSync(`git ${args.join(" ")}`, {
+  return execFileSync("git", args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });

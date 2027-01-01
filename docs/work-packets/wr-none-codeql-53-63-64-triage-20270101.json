@@ -1,0 +1,46 @@
+{
+  "id": "wr-none-codeql-53-63-64-triage-20270101",
+  "goal": "الجولة 13، المرحلة C: حكمٌ موثَّقٌ لكلِّ إنذار CodeQL مفتوح، وإصلاحُ الصحيحِ منها (#53 و#63 و#64) باختبارِ ارتداد.",
+  "canonical_source": ["docs/governance/CODEQL_TRIAGE_2027-01-01.md"],
+  "implementation": [
+    "scripts/emit-run-manifest.ts",
+    "scripts/check-roadmap.mjs",
+    "scripts/check-state-sync.ts",
+    "tests/unit/emit-run-manifest-private-write.test.ts",
+    "tests/unit/git-helpers-no-shell.test.ts"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": [
+    "docs/governance/CODEQL_TRIAGE_2027-01-01.md",
+    "docs/governance/CODE_SCANNING.md"
+  ],
+  "decision": "#53: O_NOFOLLOW و0600 عبرَ واصفٍ واحد. #63 و#64: execFileSync بمصفوفة وسائط. #41 صحيحٌ يُغلَقُ بنسخِ محرّكِ doc-gate 1.1.0 بعد core#216. الإيجابيّ الكاذب والاختبار يُرفَضان عبر الواجهة بتعليقٍ يحيلُ إلى السجلّ.",
+  "tests": [
+    "bun test tests/unit/emit-run-manifest-private-write.test.ts",
+    "bun test tests/unit/git-helpers-no-shell.test.ts",
+    "bun test tests/unit/check-roadmap.test.ts tests/unit/check-state-sync.test.ts tests/unit/check-run-manifest.test.ts",
+    "bun scripts/check-state-sync.ts",
+    "node scripts/check-roadmap.mjs"
+  ],
+  "evidence": [
+    {
+      "command": "bun test tests/unit/emit-run-manifest-private-write.test.ts tests/unit/git-helpers-no-shell.test.ts (السكربتات من main)",
+      "result": "0 pass · 4 fail (2027-01-01)"
+    },
+    {
+      "command": "bun test tests/unit/emit-run-manifest-private-write.test.ts tests/unit/git-helpers-no-shell.test.ts (الفرع)",
+      "result": "4 pass · 0 fail (2027-01-01)"
+    },
+    {
+      "command": "bun test لخمسةِ ملفّاتِ اختبارِ السكربتاتِ الثلاثة",
+      "result": "54 pass · 0 fail (2027-01-01)"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا أسرار",
+    "لا تغييرَ لإعداد CodeQL",
+    "لا رفضَ لإنذارٍ بلا حكمٍ موثَّق"
+  ],
+  "limitations": "الإنذاراتُ الثلاثةُ تُغلَقُ آليًّا بعدَ تحليلِ main فقط. #41 يبقى مفتوحًا حتّى يُنسَخَ المحرّك 1.1.0."
+}
