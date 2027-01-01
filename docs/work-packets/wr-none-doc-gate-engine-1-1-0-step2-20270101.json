@@ -1,28 +1,18 @@
 {
   "id": "wr-none-doc-gate-engine-1-1-0-step2-20270101",
   "goal": "نسخُ محرّكِ doc-gate 1.1.0 من Core بالبصمتينِ المعتمدتينِ في الخطوة 1 (#142) لإغلاقِ CodeQL #41.",
-  "canonical_source": [
-    "tools/doc-gate/README.md"
-  ],
+  "canonical_source": ["tools/doc-gate/README.md"],
   "implementation": [
     "tools/doc-gate/doc-gate.mjs",
     "tools/doc-gate/doc-gate.test.mjs",
     "tools/doc-gate/ENGINE.sha256",
     "tools/doc-gate/policy.json"
   ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
-  "affected_docs": [
-    "tools/doc-gate/README.md"
-  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["tools/doc-gate/README.md"],
   "decision": "doc-gate.mjs وdoc-gate.test.mjs وENGINE.sha256 من core main بايتًا ببايت (core#216)؛ policy.json يتغيّرُ فيه engineVersion وحدَه. bf4aa77b… و2d637cf5… معتمدتانِ في verifier منذ #142.",
-  "tests": [
-    "node --test tools/doc-gate/"
-  ],
+  "tests": ["node --test tools/doc-gate/"],
   "evidence": [
     {
       "command": "sha256sum tools/doc-gate/doc-gate.mjs tools/doc-gate/policy.json",
