@@ -1,0 +1,23 @@
+{
+  "id": "wr-none-ws-8-23-4-20270101",
+  "goal": "إعادةُ حاجزِ SEC-15 إلى الأخضر برفعِ ws إلى 8.23.4 لأربعِ نشراتٍ high نُشرَت في 2026-12-30 و2026-12-31.",
+  "canonical_source": ["docs/governance/DEPENDENCY_POLICY.md"],
+  "implementation": ["package.json", "bun.lock", "package-lock.json"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/DEPENDENCY_POLICY.md"],
+  "decision": "overrides.ws من ^8.23.1 إلى ^8.23.4، وهو أدنى إصدارٍ يُصلِحُ النشراتِ الأربع. لا إقرارَ لأنّ الإصلاحَ متاح.",
+  "tests": ["bun audit", "bun run scripts/check-dependency-advisories.ts", "bun run ci"],
+  "evidence": [
+    {
+      "command": "bun run scripts/check-dependency-advisories.ts (main f963a880)",
+      "result": "4 خروق: GHSA-rx28-c24h-x234، GHSA-w7p6-25gg-jppr، GHSA-8862-65x6-997w، GHSA-25qv-j4h4-x525 (2027-01-01)"
+    },
+    {
+      "command": "bun audit (الفرع)",
+      "result": "No vulnerabilities found (checked 122 packages) (2027-01-01)"
+    }
+  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد Dependabot"],
+  "limitations": "engine.io-client يطلبُ ~8.21.0 والمُدخَلُ يتجاوزُه كما كان قبلَ الطلب."
+}
