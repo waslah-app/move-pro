@@ -86,6 +86,17 @@ CodeQL ليس فحصًا مطلوبًا (Required Check) في الـruleset. إ�
 - **#73 `js/insecure-temporary-file` (جديدٌ على `14f059ef`):** على `evidence-dir.ts:33`، وهو فتحُ الدليلِ للقراءةِ بلا `O_CREAT`، ولا إنشاءَ فيه.
   النموذجُ يعدُّ كلَّ `openSync` بلا وضعٍ مقيَّدٍ إنشاءً؛ وفتحُ الملفِّ (`0o600`) لم يُنبَّه عليه. فيُمرَّرُ `0o700` صريحًا، والنواةُ تتجاهلُه هنا.
   NOT VERIFIED حتّى يعملَ CodeQL على الرأسِ الجديد. لا رفضَ لتنبيه.
+## إصلاح #53 و#63 و#64 (2027-01-01)
+
+- **#53 `js/insecure-temporary-file`** (`scripts/emit-run-manifest.ts`): كانت البصمة تُكتب بـ`writeFileSync` إلى مسار متوقَّع تحت `/tmp`
+  (الافتراضي `/tmp/run-manifest.json`، وفي CI `/tmp/run-manifests/<job>.json`)، فتتبع رابطًا رمزيًّا مزروعًا وتبقى 0644. الآن فتح
+  واحد بـ`O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW` و0600، ثم `fchmodSync` والكتابة عبر الواصف نفسه، ورابطٌ قائمٌ ⇒ رفض.
+  الاختبار `tests/unit/emit-run-manifest-private-write.test.ts`: 0/2 على main و2/2 على الفرع.
+- **#63 و#64 `js/indirect-command-line-injection`** (`scripts/check-roadmap.mjs` و`scripts/check-state-sync.ts`): كان git يُشغَّل بنصٍّ
+  للصدفة فيصلها `BASE_SHA`. الآن `execFileSync("git", args)`. الاختبار `tests/unit/git-helpers-no-shell.test.ts`: `BASE_SHA="HEAD;touch <m>"`
+  أنشأ الملف على main (0/2) ولا يُنشئه على الفرع (2/2).
+- الإنذارات الثلاثة تُغلق آليًا بتحليل main بعد الدمج. الأحكام كلها في `docs/governance/CODEQL_TRIAGE_2027-01-01.md`.
+
 ## إصلاحات النتائج
 
 - 2026-12-26 · `actions/missing-workflow-permissions` (#1 و#2): `db-rtt-diagnostic.yml` و`production-readiness.yml` يُعلِنان

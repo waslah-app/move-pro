@@ -104,6 +104,6 @@
     "postgres@3.4.9": "patches/postgres@3.4.9.patch"
   },
   "overrides": {
-    "ws": "^8.23.1"
+    "ws": "^8.23.4"
   }
 }

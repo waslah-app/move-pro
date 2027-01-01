@@ -69,6 +69,24 @@ async function post(bot: string, update: unknown): Promise<Response> {
   );
 }
 
+/**
+ * move-pro#137: توقيتُ المراحلِ في الاختبارِ الأوّل، بلا رفعِ المهلة. يُطبَعُ سطرٌ لكلِّ
+ * مرحلةٍ فورَ انتهائها، فإن انقضت المهلةُ بقيت المراحلُ المنتهيةُ في السجلّ وعُرفت
+ * المرحلةُ التي لم تنتهِ. لا يُطبَعُ محتوى، بل الاسمُ والزمنُ فقط.
+ */
+let stageLog: ((name: string) => void) | undefined;
+function createStageLog(test: string): (name: string) => void {
+  const start = performance.now();
+  let last = start;
+  return (name) => {
+    const now = performance.now();
+    console.log(
+      `MP137_STAGE test=${test} stage=${name} delta_ms=${(now - last).toFixed(2)} total_ms=${(now - start).toFixed(2)}`,
+    );
+    last = now;
+  };
+}
+
 let updateIdCounter = 0;
 function nextUpdateId(): number {
   return ++updateIdCounter;
@@ -123,6 +141,7 @@ describeIf("دورة قروب غير المشتركين على قاعدة حقي
    * سليمةٍ لا علاقةَ لها بالعيب، ويُحوّل الحمرةَ إلى ضجيجٍ يُخفي الأعطالَ الحقيقية.
    */
   afterEach(async () => {
+    stageLog = undefined;
     // إن أخفقَ التهيئةُ لم تُبنَ الحاويةُ أصلاً، وطرحُ خطأٍ ثانٍ في التفكيك يطمس الأوّل.
     await (container as ReturnType<typeof buildContainer> | undefined)?.close();
   });
@@ -195,6 +214,8 @@ describeIf("دورة قروب غير المشتركين على قاعدة حقي
    */
   async function unsubscribedDriver(chatId: number, name: string, phone: string): Promise<string> {
     await post("driver", text(chatId, "/start"));
+    // الويب هوك الأوّلُ يفتحُ أوّلَ اتّصالٍ في حوضِ الحاوية (يُبنى في beforeEach).
+    stageLog?.("driver_first_webhook");
     await post("driver", text(chatId, name));
     await post("driver", contact(chatId, phone));
     await post("driver", privateCallback(chatId, `city:${cityId}`));
@@ -214,6 +235,7 @@ describeIf("دورة قروب غير المشتركين على قاعدة حقي
     await sql`update subscriptions set status = 'expired' where driver_id = ${driverId}`;
     await post("driver", text(chatId, "/available"));
     await post("driver", location(chatId, DRIVER_AT));
+    stageLog?.("driver_rest");
     return driverId;
   }
 
@@ -257,10 +279,13 @@ describeIf("دورة قروب غير المشتركين على قاعدة حقي
     });
 
   it("ينشر بطاقة في قروب المدينة بلا رقم هاتف ولا موقع دقيق، ويحفظ معرّف الرسالة", async () => {
+    stageLog = createStageLog("first_card");
     await unsubscribedDriver(DRIVER_CHATS[0], "أحمد العمري", "0501234567");
     const orderId = await searchingOrder();
+    stageLog("order");
 
     const report = await publish(orderId);
+    stageLog("publish");
     expect(report.published).toBe(true);
     expect(report.cycle).toBe(1);
 
@@ -282,6 +307,7 @@ describeIf("دورة قروب غير المشتركين على قاعدة حقي
     expect(rows).toHaveLength(1);
     expect(rows[0]?.status).toBe("collecting");
     expect(rows[0]?.group_message_id).not.toBeNull();
+    stageLog("assertions");
   });
 
   it("يسجّل أول ثلاث ضغطات بالترتيب، ويرفض الرابعة وتكرار الشخص نفسه", async () => {

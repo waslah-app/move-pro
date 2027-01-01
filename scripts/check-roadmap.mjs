@@ -38,7 +38,7 @@
  *
  * Usage: node scripts/check-roadmap.mjs [baseRef] [headRef]
  */
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 const ZERO_SHA = "0000000000000000000000000000000000000000";
 
@@ -54,8 +54,10 @@ const IMPLEMENTATION = /^(apps\/|packages\/|supabase\/|scripts\/|docs\/contracts
  */
 export const ROADMAP_FILES = ["ROADMAP.md", "docs/ROADMAP-MASTER.md"];
 
+// An argument array, never a shell string: a ref such as `HEAD;touch x` is one
+// (invalid) git argument, not a second command (CodeQL #63).
 function git(args) {
-  return execSync(`git ${args.join(" ")}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 }
 
 /**
@@ -91,6 +93,29 @@ export function resolveRange(argBase, argHead, env = process.env) {
 }
 
 /**
+ * Refuses option-shaped refs and resolves both refs to a commit SHA. Returns a
+ * reason string on refusal so the caller fails; never a silent pass.
+ */
+export function resolveCommits(range, gitFn = git) {
+  const out = {};
+  for (const name of ["base", "head"]) {
+    const ref = range[name];
+    if (typeof ref !== "string" || ref.length === 0 || ref.startsWith("-")) {
+      return `the ${name} ref must not start with "-" (got ${JSON.stringify(ref)}).`;
+    }
+    let sha;
+    try {
+      sha = gitFn(["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`]).trim();
+    } catch {
+      return `the ${name} ref ${JSON.stringify(ref)} does not resolve to a commit.`;
+    }
+    if (!/^[0-9a-f]{40,64}$/.test(sha)) return `the ${name} ref ${JSON.stringify(ref)} did not resolve to a SHA.`;
+    out[name] = sha;
+  }
+  return out;
+}
+
+/**
  * The pure verdict. Kept free of `git` and of `process` so it can be tested
  * directly — the original gate had no test at all, which is how the blind spot
  * survived.
@@ -113,9 +138,19 @@ function main() {
     process.exit(3);
   }
 
+  // A ref that starts with "-" is an option to git, not a ref: `--output=<file>`
+  // made `git diff` write the file and print nothing, which read as "no
+  // implementation changes". Refused before git runs; then both refs are
+  // resolved to a SHA (`--end-of-options`) and only the SHA reaches `git diff`.
+  const resolved = resolveCommits(range);
+  if (typeof resolved === "string") {
+    console.error(`Roadmap check refused: ${resolved}`);
+    process.exit(1);
+  }
+
   let raw;
   try {
-    raw = git(["diff", "--name-only", range.base, range.head]);
+    raw = git(["diff", "--name-only", resolved.base, resolved.head, "--"]);
   } catch {
     console.error(`Roadmap check could not run: git diff ${range.base} ${range.head} failed.`);
     console.error("A gate that cannot read its input fails; it does not pass.");
