@@ -22,6 +22,8 @@
 | شيفرة اختبار | 13 | رفض `used in tests` |
 | **المجموع** | **53** | |
 
+إضافةٌ لاحقة: #75 أثاره اختبارُ هذا الطلبِ نفسُه — شيفرة اختبار، انظر قسمَه أدناه.
+
 ## الإنذارات المفتوحة
 
 | # | القاعدة | الموقع | الحكم | الدليل | الإجراء |
@@ -93,6 +95,12 @@
 | [19](https://github.com/waslah-app/move-pro/security/code-scanning/19) | `js/bad-tag-filter` | `tests/unit/public-tracking-ui7.test.ts:216` | شيفرة اختبار | public-tracking-ui7.test.ts:216 (f963a880): a unit test that checks the nonce on script/style tags in our own rendered output. Not shipped and no external input. | `used in tests` من `vvxuu` في 2027-01-01T06:08:47Z |
 | [35](https://github.com/waslah-app/move-pro/security/code-scanning/35) | `js/xss-through-dom` | `apps/miniapp/src/surfaces/chat/ChatMedia.tsx:474` | إيجابي كاذب | ChatMedia.tsx:474 (main f963a880): src is localUrl (a blob: URL from URL.createObjectURL) or a signed URL from our getLink, set as the <video src> attribute by React. No HTML parsing, and <video> does not run javascript:. Register: docs/governance/CODEQL_TRIAGE_2026-12-26.md | `false positive` من `vvxuu` في 2027-01-01T06:08:41Z |
 | [36](https://github.com/waslah-app/move-pro/security/code-scanning/36) | `js/xss-through-dom` | `apps/miniapp/src/surfaces/chat/ChatMedia.tsx:576` | إيجابي كاذب | ChatMedia.tsx:576 (f963a880): video.src = URL.createObjectURL(blob) from line 549 to read the duration. The browser generates the blob: URL; the element is never attached to the page and there is no HTML parsing. Register: CODEQL_TRIAGE_2026-12-26.md | `false positive` من `vvxuu` في 2027-01-01T06:08:42Z |
+
+## أثارها هذا الطلب (2027-01-01)
+
+| # | القاعدة | الموضع | الحكم | الدليل | الإجراء |
+| --- | --- | --- | --- | --- | --- |
+| [75](https://github.com/waslah-app/move-pro/security/code-scanning/75) | `js/file-system-race` | `tests/unit/emit-run-manifest-private-write.test.ts:52` | شيفرة اختبار | اختبارُ انحدارِ #53: يقرأُ بيانَ التشغيلِ الذي كتبه للتوّ داخلَ مجلّدِ `mkdtemp` الخاصِّ به ليتحقّقَ من الصلاحيةِ 0600. لا مسارَ يتحكّمُ فيه مهاجمٌ ولا يُشحَن. | رفض `used in tests` |
 
 ## ما بقي
 
