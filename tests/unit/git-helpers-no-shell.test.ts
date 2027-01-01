@@ -51,11 +51,15 @@ for (const script of ["scripts/check-roadmap.mjs", "scripts/check-state-sync.ts"
     test("argv base ref that starts with - is refused and never reaches git", () => {
       const cwd = repo();
       const out = join(cwd, "opt-argv");
-      const r = spawnSync(process.execPath, ["run", join(root, script), `--output=${out}`, "HEAD"], {
-        cwd,
-        env: { ...process.env, BASE_SHA: "", HEAD_SHA: "" },
-        encoding: "utf8",
-      });
+      const r = spawnSync(
+        process.execPath,
+        ["run", join(root, script), `--output=${out}`, "HEAD"],
+        {
+          cwd,
+          env: { ...process.env, BASE_SHA: "", HEAD_SHA: "" },
+          encoding: "utf8",
+        },
+      );
       expect(existsSync(out)).toBe(false);
       expect(r.status).toBe(1);
     });
@@ -63,11 +67,15 @@ for (const script of ["scripts/check-roadmap.mjs", "scripts/check-state-sync.ts"
     test("argv head ref that starts with - is refused and never reaches git", () => {
       const cwd = repo();
       const out = join(cwd, "opt-head");
-      const r = spawnSync(process.execPath, ["run", join(root, script), "HEAD", `--output=${out}`], {
-        cwd,
-        env: { ...process.env, BASE_SHA: "", HEAD_SHA: "" },
-        encoding: "utf8",
-      });
+      const r = spawnSync(
+        process.execPath,
+        ["run", join(root, script), "HEAD", `--output=${out}`],
+        {
+          cwd,
+          env: { ...process.env, BASE_SHA: "", HEAD_SHA: "" },
+          encoding: "utf8",
+        },
+      );
       expect(existsSync(out)).toBe(false);
       expect(r.status).toBe(1);
     });

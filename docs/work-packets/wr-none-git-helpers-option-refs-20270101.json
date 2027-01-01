@@ -1,23 +1,15 @@
 {
   "id": "wr-none-git-helpers-option-refs-20270101",
   "goal": "مرجعٌ يبدأُ بـ- لا يصلُ إلى git خيارًا في حارسَي الخارطةِ ومزامنةِ الحالة (ملاحظةُ المراجع LOW بعدَ #140).",
-  "canonical_source": [
-    "docs/governance/CODEQL_TRIAGE_2027-01-01.md"
-  ],
+  "canonical_source": ["docs/governance/CODEQL_TRIAGE_2027-01-01.md"],
   "implementation": [
     "scripts/check-roadmap.mjs",
     "scripts/check-state-sync.ts",
     "tests/unit/git-helpers-no-shell.test.ts"
   ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
-  "affected_docs": [
-    "docs/governance/CODEQL_TRIAGE_2027-01-01.md"
-  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["docs/governance/CODEQL_TRIAGE_2027-01-01.md"],
   "decision": "يُرفَضُ المرجعُ الذي يبدأُ بـ- برمز 1 قبلَ استدعاءِ git، ويُحَلُّ كلُّ مرجعٍ إلى SHA عبرَ rev-parse --verify --quiet --end-of-options <ref>^{commit}، ولا يصلُ إلى git diff إلّا SHA متبوعًا بـ--.",
   "tests": [
     "bun test tests/unit/git-helpers-no-shell.test.ts",
@@ -39,9 +31,6 @@
       "result": "47 pass · 0 fail (2027-01-01)"
     }
   ],
-  "constraints": [
-    "لا نشرَ ولا هجرةَ ولا أسرار",
-    "لا تغييرَ لإعداد CodeQL ولا للحمايات"
-  ],
+  "constraints": ["لا نشرَ ولا هجرةَ ولا أسرار", "لا تغييرَ لإعداد CodeQL ولا للحمايات"],
   "limitations": "في CI يأتي المرجعانِ من حدثِ الدفعِ أو الطلب، فهذا تصليبٌ لا استغلالٌ قابلٌ للوصول."
 }
