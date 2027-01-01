@@ -38,7 +38,7 @@
  *
  * Usage: node scripts/check-roadmap.mjs [baseRef] [headRef]
  */
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 const ZERO_SHA = "0000000000000000000000000000000000000000";
 
@@ -54,8 +54,10 @@ const IMPLEMENTATION = /^(apps\/|packages\/|supabase\/|scripts\/|docs\/contracts
  */
 export const ROADMAP_FILES = ["ROADMAP.md", "docs/ROADMAP-MASTER.md"];
 
+// An argument array, never a shell string: a ref such as `HEAD;touch x` is one
+// (invalid) git argument, not a second command (CodeQL #63).
 function git(args) {
-  return execSync(`git ${args.join(" ")}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 }
 
 /**

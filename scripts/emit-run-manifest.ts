@@ -18,7 +18,15 @@
 
 import { execFileSync, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fchmodSync,
+  openSync,
+  readdirSync,
+  writeSync,
+} from "node:fs";
 import type { RunManifest } from "./lib/run-manifest.ts";
 
 function sh(cmd: string): string {
@@ -70,6 +78,29 @@ function migrationFingerprint(): string {
   return hash.digest("hex").substring(0, 16);
 }
 
+// CodeQL `js/insecure-temporary-file` #53: the default output is a guessable path under
+// /tmp. One open with O_NOFOLLOW and 0600, then every write on that descriptor: a
+// symlink planted at the path is refused (ELOOP) instead of redirecting the write.
+function writePrivateFile(path: string, data: string): void {
+  const { O_WRONLY, O_CREAT, O_TRUNC, O_NOFOLLOW } = constants;
+  let fd: number;
+  try {
+    fd = openSync(path, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0o600);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ELOOP")
+      throw new Error(`run manifest path is a symlink: ${path}`);
+    throw e;
+  }
+  try {
+    fchmodSync(fd, 0o600);
+    const buf = Buffer.from(data, "utf8");
+    let off = 0;
+    while (off < buf.length) off += writeSync(fd, buf, off, buf.length - off);
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function main(): void {
   const job = process.env.JOB_NAME ?? "unknown";
   const output = process.argv[2] ?? "/tmp/run-manifest.json";
@@ -91,7 +122,7 @@ function main(): void {
     timestamp: new Date().toISOString(),
   };
 
-  writeFileSync(output, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  writePrivateFile(output, `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`✓ بصمةُ التشغيلِ كُتِبَت في ${output}`);
   console.log(`  الوظيفة: ${manifest.job} · الحكم: ${manifest.verdict}`);
 }
