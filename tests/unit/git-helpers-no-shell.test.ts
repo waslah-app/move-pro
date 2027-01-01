@@ -45,5 +45,43 @@ for (const script of ["scripts/check-roadmap.mjs", "scripts/check-state-sync.ts"
       spawnSync(process.execPath, ["run", join(root, script)], { cwd, env, encoding: "utf8" });
       expect(existsSync(marker)).toBe(false);
     });
+
+    // A ref that starts with "-" reached `git diff` as an option: `--output=<file>`
+    // wrote the file (reviewer finding, LOW, 2027-01-01). Refused, nothing written.
+    test("argv base ref that starts with - is refused and never reaches git", () => {
+      const cwd = repo();
+      const out = join(cwd, "opt-argv");
+      const r = spawnSync(process.execPath, ["run", join(root, script), `--output=${out}`, "HEAD"], {
+        cwd,
+        env: { ...process.env, BASE_SHA: "", HEAD_SHA: "" },
+        encoding: "utf8",
+      });
+      expect(existsSync(out)).toBe(false);
+      expect(r.status).toBe(1);
+    });
+
+    test("argv head ref that starts with - is refused and never reaches git", () => {
+      const cwd = repo();
+      const out = join(cwd, "opt-head");
+      const r = spawnSync(process.execPath, ["run", join(root, script), "HEAD", `--output=${out}`], {
+        cwd,
+        env: { ...process.env, BASE_SHA: "", HEAD_SHA: "" },
+        encoding: "utf8",
+      });
+      expect(existsSync(out)).toBe(false);
+      expect(r.status).toBe(1);
+    });
+
+    test("HEAD_SHA that starts with - is refused and never reaches git", () => {
+      const cwd = repo();
+      const out = join(cwd, "opt-env");
+      const r = spawnSync(process.execPath, ["run", join(root, script)], {
+        cwd,
+        env: { ...process.env, BASE_SHA: "HEAD", HEAD_SHA: `--output=${out}` },
+        encoding: "utf8",
+      });
+      expect(existsSync(out)).toBe(false);
+      expect(r.status).toBe(1);
+    });
   });
 }

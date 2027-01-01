@@ -342,9 +342,33 @@ if (import.meta.main) {
     process.exit(3);
   }
 
+  // A ref that starts with "-" is an option to git, not a ref (`--output=<file>`
+  // writes a file). Refused before git runs; both refs are resolved to a SHA
+  // with `--end-of-options`, and only the SHA reaches `git diff`.
+  const resolved: { base?: string; head?: string } = {};
+  for (const name of ["base", "head"] as const) {
+    const ref = range[name];
+    if (ref.length === 0 || ref.startsWith("-")) {
+      console.error(`::error::check-state-sync: the ${name} ref must not start with "-" (got ${JSON.stringify(ref)}).`);
+      process.exit(1);
+    }
+    let sha = "";
+    try {
+      sha = git(["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`]).trim();
+    } catch {
+      /* reported below */
+    }
+    if (!/^[0-9a-f]{40,64}$/.test(sha)) {
+      console.error(`::error::check-state-sync: the ${name} ref ${JSON.stringify(ref)} does not resolve to a commit.`);
+      console.error("A gate that cannot read its input fails; it does not pass.");
+      process.exit(3);
+    }
+    resolved[name] = sha;
+  }
+
   let raw: string;
   try {
-    raw = git(["diff", "--name-only", range.base, range.head]);
+    raw = git(["diff", "--name-only", resolved.base as string, resolved.head as string, "--"]);
   } catch {
     console.error(`::error::check-state-sync: git diff ${range.base} ${range.head} failed.`);
     console.error("A gate that cannot read its input fails; it does not pass.");
