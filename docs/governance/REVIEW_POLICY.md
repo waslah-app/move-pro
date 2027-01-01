@@ -64,7 +64,7 @@ pagination.
 **الفرق الوحيد المقصود عن Core:** Core يُفشل الحالة الأخيرة أيضًا. هنا تنجح، لأن الفحص يقيس نضارة الموافقة لا وجودها، ووجودها
 يفرضه `required_approving_review_count` في الـruleset. هذا تنفيذ لشرط القبول 4 في DIR-2026-12-27-07.
 
-**فحصٌ مطلوب** في core وmarket وmove-pro (FACT: `gh api repos/waslah-app/<repo>/rules/branches/main`، 2027-01-01)؛ الترقيةُ تمّت بقرار المالك (D13) خارجَ هذا التغيير. هذا التغيير لا يمس الـruleset ولا الفحوص المطلوبة ولا `CODEOWNERS`.
+**فحصٌ مطلوب** في core وmarket وmove-pro (FACT: `gh api repos/waslah-app/<repo>/rules/branches/main`، 2027-01-01)؛ مصدرُ قرارِ الترقيةِ **NOT VERIFIED** هنا. هذا التغيير لا يمس الـruleset ولا الفحوص المطلوبة ولا `CODEOWNERS`.
 
 **الحدود** هي حدود Core نفسها: الـworkflow يُقرأ من رأس الطلب في `pull_request`، فتعديله يمر بمراجعة CODEOWNERS. وإعادة الفرع
 إلى SHA سبق وصوله تعيد وقت الوصول الأقدم لذلك SHA. و`approval-freshness-retrigger.yml` يملك `actions: write` وحده، ولا
