@@ -30,7 +30,8 @@
     ],
     "tools/doc-gate/doc-gate.mjs": [
       "64ded7582f437a74ee8848ba4990bf4d1ca4799656dea55779cb5a14b308f59b",
-      "bf4aa77b106d7bbb470be3e3058adfd48001fb696113a241dd73cce2b4df8819"
+      "bf4aa77b106d7bbb470be3e3058adfd48001fb696113a241dd73cce2b4df8819",
+      "8f01f2c0384bcc49b9094933034fa1ee60d25a77199cfd7b99256a37566a2026"
     ],
     "tools/doc-gate/integrity.mjs": [
       "52492aeec9ca89ee9b1656b750721ba5855749a653317170eaaf13768093a30e",
@@ -44,7 +45,8 @@
     ],
     "tools/doc-gate/policy.json": [
       "1603a0bf29818c8f91b76e74048f5297e5f4f9cea0269def2a7cdd467d290565",
-      "2d637cf5a1bc8905f233b49c9774071bae86faa3a088a89a89ba1e164fd9c00b"
+      "2d637cf5a1bc8905f233b49c9774071bae86faa3a088a89a89ba1e164fd9c00b",
+      "e825ac43c876d5fd019683eed80d7122010cf21c04a361a1cb43d85733a3a20f"
     ]
   }
 }
