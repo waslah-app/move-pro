@@ -1,29 +1,18 @@
 {
   "id": "wr-none-doc-gate-engine-1-1-1-step2-20270102",
   "goal": "نقلُ بايتاتِ محرّكِ doc-gate 1.1.1 من Core (الخطوة 2 من 2) لإغلاقِ CodeQL #41 وإنذاراتِ المحرّكِ #76 و#77 و#78.",
-  "canonical_source": [
-    "tools/doc-gate/README.md"
-  ],
+  "canonical_source": ["tools/doc-gate/README.md"],
   "implementation": [
     "tools/doc-gate/doc-gate.mjs",
     "tools/doc-gate/doc-gate.test.mjs",
     "tools/doc-gate/ENGINE.sha256",
     "tools/doc-gate/policy.json"
   ],
-  "state": [
-    "docs/SYSTEM_STATE.md"
-  ],
-  "roadmap": [
-    "ROADMAP.md"
-  ],
-  "affected_docs": [
-    "tools/doc-gate/README.md",
-    "docs/governance/CODEQL_TRIAGE_2027-01-02.md"
-  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["tools/doc-gate/README.md", "docs/governance/CODEQL_TRIAGE_2027-01-02.md"],
   "decision": "نسخٌ بايتًا ببايت من core#223؛ لا تعديلَ للمحرّكِ في هذا المستودع. policy.json يختلفُ في engineVersion وحدَه.",
-  "tests": [
-    "node --test tools/doc-gate/"
-  ],
+  "tests": ["node --test tools/doc-gate/"],
   "evidence": [
     {
       "command": "sha256sum tools/doc-gate/{doc-gate.mjs,doc-gate.test.mjs,ENGINE.sha256}",
