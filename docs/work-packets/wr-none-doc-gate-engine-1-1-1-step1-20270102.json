@@ -1,0 +1,30 @@
+{
+  "id": "wr-none-doc-gate-engine-1-1-1-step1-20270102",
+  "goal": "اعتمادُ بصماتِ محرّكِ doc-gate 1.1.1 وpolicy.json المقابلِ سلفاً في WORKFLOW_PINS.json (الخطوة 1 من 2) لإغلاقِ CodeQL #41 وإنذاراتِ المحرّكِ على #143.",
+  "canonical_source": ["tools/doc-gate/README.md"],
+  "implementation": ["tools/doc-gate/WORKFLOW_PINS.json"],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["tools/doc-gate/README.md"],
+  "decision": "تُضافُ البصمتانِ الجديدتانِ بجانبِ القديمات (الاعتمادُ المزدوج)، ولا يتغيّرُ أيُّ ملفِّ بوّابة. 8f01f2c0… = sha256 لـtools/doc-gate/doc-gate.mjs على رأسِ core#223؛ e825ac43… = sha256 لـpolicy.json هذا المستودعِ بعدَ تغييرِ engineVersion وحدَه إلى 1.1.1. اختيرَ الإصلاحُ البرمجيُّ (المسار ب) بقرارِ المالك لأنّ حكمَ «المضيفُ ثابت» لا يصحُّ على 1.1.0.",
+  "tests": ["node --test tools/doc-gate/", "jq . tools/doc-gate/WORKFLOW_PINS.json"],
+  "evidence": [
+    {
+      "command": "sha256sum tools/doc-gate/doc-gate.mjs (core#223 head)",
+      "result": "8f01f2c0384bcc49b9094933034fa1ee60d25a77199cfd7b99256a37566a2026 (2027-01-02)"
+    },
+    {
+      "command": "sed engineVersion 1.1.0→1.1.1 على policy.json (#143) ثم sha256sum",
+      "result": "e825ac43c876d5fd019683eed80d7122010cf21c04a361a1cb43d85733a3a20f؛ الفرقُ سطرٌ واحد (2027-01-02)"
+    },
+    {
+      "command": "مسبار fetchAllPages: الصفحةُ الأولى تعيد Link إلى https://evil.example",
+      "result": "1.1.0 يرسلُ Bearer إلى evil.example؛ 1.1.1 يرفضُ بلا طلبٍ ثانٍ (2027-01-02)"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا أسرار",
+    "لا تغييرَ لـruleset ولا لأسماءِ الفحوصِ المطلوبة ولا CODEOWNERS"
+  ],
+  "limitations": "الخطوةُ 2 هي #143 مكدَّسةً على هذا الفرع؛ إزالةُ البصماتِ القديمةِ طلبٌ لاحق."
+}
