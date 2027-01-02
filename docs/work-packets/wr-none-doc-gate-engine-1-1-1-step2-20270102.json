@@ -1,0 +1,27 @@
+{
+  "id": "wr-none-doc-gate-engine-1-1-1-step2-20270102",
+  "goal": "نقلُ بايتاتِ محرّكِ doc-gate 1.1.1 من Core (الخطوة 2 من 2) لإغلاقِ CodeQL #41 وإنذاراتِ المحرّكِ #76 و#77 و#78.",
+  "canonical_source": ["tools/doc-gate/README.md"],
+  "implementation": [
+    "tools/doc-gate/doc-gate.mjs",
+    "tools/doc-gate/doc-gate.test.mjs",
+    "tools/doc-gate/ENGINE.sha256",
+    "tools/doc-gate/policy.json"
+  ],
+  "state": ["docs/SYSTEM_STATE.md"],
+  "roadmap": ["ROADMAP.md"],
+  "affected_docs": ["tools/doc-gate/README.md", "docs/governance/CODEQL_TRIAGE_2027-01-02.md"],
+  "decision": "نسخٌ بايتًا ببايت من core#223؛ لا تعديلَ للمحرّكِ في هذا المستودع. policy.json يختلفُ في engineVersion وحدَه.",
+  "tests": ["node --test tools/doc-gate/"],
+  "evidence": [
+    {
+      "command": "sha256sum tools/doc-gate/{doc-gate.mjs,doc-gate.test.mjs,ENGINE.sha256}",
+      "result": "8f01f2c0… · 532b5600… · a1d028d8… = core#223 (2027-01-02)"
+    }
+  ],
+  "constraints": [
+    "لا نشرَ ولا هجرةَ ولا أسرار",
+    "لا تغييرَ لـruleset ولا لأسماءِ الفحوصِ المطلوبة ولا CODEOWNERS"
+  ],
+  "limitations": "إغلاقُ الإنذاراتِ NOT VERIFIED حتى يحلّلَ CodeQL الرأسَ النهائيَّ مقابلَ main."
+}
