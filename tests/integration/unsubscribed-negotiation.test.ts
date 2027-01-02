@@ -16,6 +16,11 @@ import { createServer } from "../../apps/gateway/src/server.ts";
 import { rotateUnsubscribedNegotiations } from "../../apps/workers/src/jobs/rotate-unsubscribed-negotiation.ts";
 import { publishToUnsubscribedGroup } from "../../packages/application/dispatch/publish-to-unsubscribed-group.ts";
 import { createSql, type Sql } from "../../packages/infrastructure/db/client.ts";
+import {
+  activeTelegramTransport,
+  resetTelegramTransportForTests,
+  selectTelegramTransport,
+} from "../../packages/infrastructure/notification/telegram-client.ts";
 import type { AppConfig } from "../../packages/shared/config/index.ts";
 import { translate } from "../../packages/shared/i18n/index.ts";
 import type { CityId, OrderId } from "../../packages/shared/kernel/index.ts";
@@ -125,6 +130,16 @@ if (DATABASE_URL === undefined) {
 
 describeIf("دورة قروب غير المشتركين على قاعدة حقيقية", () => {
   beforeAll(async () => {
+    /*
+     * #137 — السببُ الجذريُّ للمهلةِ المتقطّعة: الحاويةُ تبني `botUsernameProvider`
+     * (`ADR 0286`) على ناقلِ العمليّةِ، وهوَ `real` ما لم يُختَر غيرُه؛ فكانَ النشرُ
+     * يُنادي `getMe` على `api.telegram.org` فعلاً بميزانيّةِ تلغرامَ (10 ثوانٍ) داخلَ
+     * اختبارٍ مهلتُه 5 ثوانٍ. والاسمُ كانَ يسقطُ إلى `null` على كلِّ حالٍ (الرمزُ
+     * مُختلَقٌ)، فالصامتُ يُعطي الجوابَ نفسَه بلا شبكةٍ — لا تُطالُ مهلةٌ ولا يُتخطّى شيء.
+     * والمُرسِلاتُ محقونةٌ (`capturing`) فلا يمسُّها هذا.
+     */
+    selectTelegramTransport({ telegramTransport: "silent", env: config.env });
+    expect(activeTelegramTransport()).toBe("silent");
     sql = createSql({ connectionString: DATABASE_URL ?? "" });
     const cities = await sql<{ id: string }[]>`select id from cities where code = 'JED'`;
     const id = cities[0]?.id;
@@ -157,6 +172,8 @@ describeIf("دورة قروب غير المشتركين على قاعدة حقي
 
     await restoreCityBaseline(sql, cityHandle);
     await sql.end({ timeout: 5 });
+    // الناقلُ حالةٌ للعمليّةِ كلِّها: يُعادُ كي لا يرثَه ملفٌّ لاحقٌ في العمليّةِ نفسِها.
+    resetTelegramTransportForTests();
   });
 
   beforeEach(async () => {
